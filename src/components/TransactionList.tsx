@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { FileSpreadsheet, FileText, Trash2, Utensils, Car, Home, Zap, Heart, ShoppingBag, Box, DollarSign, Wallet, Smartphone, Layers, Wrench, Hammer, Unlock, Store, Gamepad, Banknote, CreditCard, User, Phone, Mail, ShieldCheck, Fingerprint, Hash, Tablet, Sparkles, ToyBrick, Package, Watch, Cpu, ChevronDown, Search, X, CheckSquare, Square, Coffee } from 'lucide-react';
+import { FileSpreadsheet, FileText, Trash2, Utensils, Car, Home, Zap, Heart, ShoppingBag, Box, DollarSign, Wallet, Smartphone, Layers, Wrench, Hammer, Unlock, Store, Gamepad, Banknote, CreditCard, User, Phone, Mail, ShieldCheck, Fingerprint, Hash, Tablet, Sparkles, ToyBrick, Package, Watch, Cpu, ChevronDown, Search, X, CheckSquare, Square, Coffee, Printer } from 'lucide-react';
 import { Transaction, WorkHour, STANDARD_REPAIR_CHECKLIST } from '../types';
 import { formatCurrency, cn, formatTransactionId, formatTxDateTime, format12Hour, formatDateSafe } from '../lib/utils';
+import { generateTransactionInvoicePDF } from '../utils/invoicePdf';
 import { format, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import ExcelJS from 'exceljs';
 import { jsPDF } from 'jspdf';
@@ -1165,18 +1166,26 @@ export default function TransactionList({ transactions, allTransactions, onDelet
               </div>
               <div className="flex items-center gap-2 border-l border-slate-200 pl-4">
                 <button 
+                  onClick={() => generateTransactionInvoicePDF(t, idx)}
+                  className="p-2 sm:px-2.5 sm:py-2 hover:bg-sky-50 text-slate-600 hover:text-sky-700 bg-white hover:border-sky-300 border border-slate-200 rounded-xl transition-all shadow-xs flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider cursor-pointer"
+                  title="Print PDF Invoice / Receipt"
+                >
+                  <Printer size={15} className="text-sky-600 shrink-0" />
+                  <span className="hidden md:inline">Print PDF</span>
+                </button>
+                <button 
                   onClick={() => onEdit(t.id)}
-                  className="p-2.5 opacity-0 group-hover:opacity-100 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-xl transition-all shadow-sm"
+                  className="p-2 opacity-0 group-hover:opacity-100 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-xl transition-all shadow-sm cursor-pointer"
                   title="Edit Entry"
                 >
-                  <Wrench size={16} />
+                  <Wrench size={15} />
                 </button>
                 <button 
                   onClick={() => onDelete(t.id)}
-                  className="p-2.5 opacity-0 group-hover:opacity-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-xl transition-all shadow-sm"
+                  className="p-2 opacity-0 group-hover:opacity-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-xl transition-all shadow-sm cursor-pointer"
                   title="Delete Entry"
                 >
-                  <Trash2 size={16} />
+                  <Trash2 size={15} />
                 </button>
               </div>
             </div>
@@ -1256,11 +1265,20 @@ export default function TransactionList({ transactions, allTransactions, onDelet
                 {((t.totalCost && t.totalCost > 0) || (t.items && t.items.some(i => i.cost && i.cost > 0))) && (
                   <>
                     <div className="text-rose-500">Cost: <span className="font-mono">{formatCurrency(t.totalCost || t.items?.reduce((a, b) => a + ((b.cost || 0) * b.quantity), 0) || 0)}</span></div>
-                    <div className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 ml-auto">
+                    <div className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                       Profit: <span className="font-mono text-emerald-600">+{formatCurrency(t.profit !== undefined ? t.profit : ((t.subTotal - t.discount) - (t.totalCost || 0)))}</span>
                     </div>
                   </>
                 )}
+                <button
+                  type="button"
+                  onClick={() => generateTransactionInvoicePDF(t, idx)}
+                  className="ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[9px] font-black bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 uppercase tracking-wider transition-all cursor-pointer shadow-2xs"
+                  title="Generate & Download Print-Ready Invoice PDF"
+                >
+                  <Printer size={10} className="text-sky-600" />
+                  <span>Print Invoice</span>
+                </button>
               </div>
               
               {t.paymentSplit && (

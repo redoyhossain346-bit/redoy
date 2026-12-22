@@ -20,11 +20,13 @@ import {
   CreditCard,
   ShoppingBag,
   CheckSquare,
-  Square
+  Square,
+  Printer
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Transaction } from '../types';
 import { formatCurrency, cn, formatTransactionId, formatTxDateTime } from '../lib/utils';
+import { generateTransactionInvoicePDF } from '../utils/invoicePdf';
 import ExcelJS from 'exceljs';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -491,6 +493,14 @@ export default function CustomerHistoryModal({
                       </div>
 
                       <div className="flex items-center gap-1 border-l border-slate-200 pl-3">
+                        <button
+                          type="button"
+                          onClick={() => generateTransactionInvoicePDF(t, idx)}
+                          className="p-1.5 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-[10px] font-bold"
+                          title="Print PDF Invoice"
+                        >
+                          <Printer size={15} />
+                        </button>
                         {onEditTransaction && (
                           <button
                             type="button"
