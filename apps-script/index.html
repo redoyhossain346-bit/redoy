@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Cellular &amp; Repair — POS Terminal</title>
+
+  <!-- Fonts: Outfit (display/UI) + JetBrains Mono (tabular figures & IDs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Icons, Charts, PDF Generation -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-hairline: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #d97706;
+    }
+
+    html, body {
+      font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+    }
+
+    .btn-primary {
+      background-color: #d97706;
+      color: #ffffff;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+    .btn-primary:hover:not(:disabled) { background-color: #b45309; }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-secondary:hover:not(:disabled) { background-color: #f8fafc; border-color: #cbd5e1; }
+    .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .input-field {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .input-field:focus {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+    }
+
+    html.compact-mode table th,
+    html.compact-mode table td {
+      padding-top: 0.4rem !important;
+      padding-bottom: 0.4rem !important;
+      font-size: 0.75rem !important;
+    }
+    html.compact-mode .kpi-value { font-size: 1.25rem !important; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.22s ease-in-out 2; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 180ms ease-out; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in, .animate-shake { animation: none !important; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP BAR (3-zone contract: wordmark | 5 single-line nav | primary CTA) -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
+      <!-- Zone 1: Brand wordmark (single line) -->
+      <button type="button" onclick="navigate('dashboard')" class="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-md px-1">
+        All Cellular &amp; Repair
+      </button>
+
+      <!-- Zone 2: Primary navigation links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600" aria-label="Primary">
+        <button type="button" data-nav="dashboard" onclick="navigate('dashboard')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-900 transition-colors">Dashboard</button>
+        <button type="button" data-nav="inventory" onclick="navigate('inventory')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-900 transition-colors">Inventory</button>
+        <button type="button" data-nav="workhours" onclick="navigate('workhours')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-900 transition-colors">Work Hours</button>
+        <button type="button" data-nav="catalog" onclick="navigate('catalog')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-900 transition-colors">Catalog</button>
+        <button type="button" data-nav="settings" onclick="navigate('settings')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-900 transition-colors">Settings</button>
+      </nav>
+
+      <!-- Zone 3: Single primary CTA -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openPosModal()" class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>New Entry</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile nav strip -->
+    <div class="md:hidden border-t border-slate-100 overflow-x-auto">
+      <div class="flex items-center gap-4 px-4 py-2 text-xs font-medium text-slate-600">
+        <button type="button" data-nav="dashboard" onclick="navigate('dashboard')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent">Dashboard</button>
+        <button type="button" data-nav="inventory" onclick="navigate('inventory')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent">Inventory</button>
+        <button type="button" data-nav="workhours" onclick="navigate('workhours')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent">Work Hours</button>
+        <button type="button" data-nav="catalog" onclick="navigate('catalog')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent">Catalog</button>
+        <button type="button" data-nav="settings" onclick="navigate('settings')" class="nav-link whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Error / Preview Notice Banner -->
+  <div id="global-banner" class="hidden max-w-[1400px] w-full mx-auto px-4 sm:px-6 pt-4"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Loading Skeleton -->
+    <div id="loading-view" class="space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="surface p-5 h-24 animate-pulse bg-slate-100/70"></div>
+        <div class="surface p-5 h-24 animate-pulse bg-slate-100/70"></div>
+        <div class="surface p-5 h-24 animate-pulse bg-slate-100/70"></div>
+        <div class="surface p-5 h-24 animate-pulse bg-slate-100/70"></div>
+      </div>
+      <div class="surface p-6 h-80 animate-pulse bg-slate-100/70"></div>
+    </div>
+
+    <!-- Active View Container -->
+    <div id="app-view" class="hidden space-y-6 fade-in"></div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div id="footer-info" class="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>All Cellular &amp; Repair · 925 W Baseline Rd, Suite 106, Tempe, AZ 85283</span>
+      <span class="tabular">(623) 234-0967 · allcellularandrepairtempe@gmail.com</span>
+    </div>
+  </footer>
+
+  <!-- Modal Root & Toast Root -->
+  <div id="modal-root"></div>
+  <div id="toast-root" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    /* ===================================================================== */
+    /* Constants & Reference Data (Synced with App Catalogs)                 */
+    /* ===================================================================== */
+    const STANDARD_REPAIR_CHECKLIST = [
+      { id: 'touchscreen', label: 'Touchscreen test', checked: false },
+      { id: 'battery_drain', label: 'Battery drain test', checked: false },
+      { id: 'speaker_mic', label: 'Speaker / Microphone test', checked: false },
+      { id: 'cameras', label: 'Camera (Front/Rear) test', checked: false },
+      { id: 'charging_port', label: 'Charging port test', checked: false },
+      { id: 'wifi_cellular', label: 'Wi-Fi / Cellular signal test', checked: false },
+      { id: 'buttons', label: 'Physical buttons / Switch test', checked: false },
+      { id: 'biometrics', label: 'Face ID / Fingerprint test', checked: false },
+      { id: 'proximity', label: 'Proximity sensor test', checked: false }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      'Repair', 'Accessory', 'Service', 'Screen replacement', 'Back glass', 'Other fix', 'Labor',
+      'Unlocking', 'Phone sell', 'Tablet Sell', 'Perfume', 'Doll', 'Case', 'Water Bottle',
+      'Drinks', 'Noodles', 'Coffee', 'Snacks', 'Stanley cup', 'Earbud case', 'Fan', 'Speaker',
+      'Charging cord', 'Adapter', 'Cable', 'Bag', 'Custom Name', 'Accessories', 'Parts Sell',
+      'Toy sell', 'Tempered Glass', 'Battery', 'Camera Protector', 'Watch Belt', 'Watch Protector',
+      'Carrier sell', 'Uber', 'Income', 'Food', 'Transport', 'Rent', 'Utilities', 'Shopping', 'Others'
+    ];
+
+    const CARRIERS = ['T-Mobile', 'AT&T', 'Lyca', 'Simple Mobile', 'Verizon', 'Boost Mobile', 'H2O', 'Cricket', 'Others'];
+    const ID_TYPES = ['State ID', 'Passport', 'Driving License', 'Visa Copy', 'Other'];
+    const WORK_STATUSES = ['Not Started', 'Working Process', 'Bill Due', 'Pre-Order', 'Return', 'Pickup', 'Paid'];
+    const QUALITY_OPTIONS = ['AQ7', 'XO7', 'ORIGINAL'];
+
+    const DEVICE_BRANDS = [
+      {
+        brand: 'iPhone',
+        models: [
+          'iPhone 17 Pro Max','iPhone 17 Pro','iPhone 17 Air','iPhone 17',
+          'iPhone 16 Pro Max','iPhone 16 Pro','iPhone 16 Plus','iPhone 16','iPhone 16e',
+          'iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15 Plus','iPhone 15',
+          'iPhone 14 Pro Max','iPhone 14 Pro','iPhone 14 Plus','iPhone 14',
+          'iPhone 13 Pro Max','iPhone 13 Pro','iPhone 13 mini','iPhone 13',
+          'iPhone 12 Pro Max','iPhone 12 Pro','iPhone 12 mini','iPhone 12',
+          'iPhone 11 Pro Max','iPhone 11 Pro','iPhone 11',
+          'iPhone XS Max','iPhone XS','iPhone XR','iPhone X',
+          'iPhone SE (3rd Gen)','iPhone SE (2nd Gen)','iPhone 8 Plus','iPhone 8','iPhone 7 Plus','iPhone 7'
+        ]
+      },
+      {
+        brand: 'iPad',
+        models: [
+          'iPad Pro 13-inch (M4)','iPad Pro 11-inch (M4)','iPad Pro 12.9-inch (6th Gen)','iPad Pro 12.9-inch (5th Gen)',
+          'iPad Pro 11-inch (4th Gen)','iPad Pro 11-inch (3rd Gen)','iPad Air 13-inch (M2)','iPad Air 11-inch (M2)',
+          'iPad Air (5th Gen)','iPad Air (4th Gen)','iPad mini (7th Gen)','iPad mini (6th Gen)',
+          'iPad (10th Gen)','iPad (9th Gen)','iPad (8th Gen)','iPad (7th Gen)'
+        ]
+      },
+      {
+        brand: 'Apple Watch',
+        models: [
+          'Apple Watch Ultra 2','Apple Watch Ultra','Apple Watch Series 10','Apple Watch Series 9',
+          'Apple Watch Series 8','Apple Watch Series 7','Apple Watch Series 6','Apple Watch SE (2nd Gen)'
+        ]
+      },
+      {
+        brand: 'Samsung',
+        models: [
+          'Galaxy S25 Ultra','Galaxy S25+','Galaxy S25','Galaxy S24 Ultra','Galaxy S24+','Galaxy S24','Galaxy S24 FE',
+          'Galaxy S23 Ultra','Galaxy S23+','Galaxy S23','Galaxy S23 FE','Galaxy S22 Ultra','Galaxy S22+','Galaxy S22',
+          'Galaxy S21 Ultra','Galaxy S21+','Galaxy S21','Galaxy S20 Ultra','Galaxy S20','Galaxy Note 20 Ultra',
+          'Galaxy Z Fold 6','Galaxy Z Fold 5','Galaxy Z Fold 4','Galaxy Z Flip 6','Galaxy Z Flip 5','Galaxy Z Flip 4',
+          'Galaxy A55 5G','Galaxy A54 5G','Galaxy A53 5G','Galaxy A35 5G','Galaxy A25 5G','Galaxy A15 5G','Galaxy A14 5G','Galaxy A13 5G'
+        ]
+      },
+      {
+        brand: 'Samsung Tab',
+        models: [
+          'Galaxy Tab S10 Ultra','Galaxy Tab S10+','Galaxy Tab S9 Ultra','Galaxy Tab S9+','Galaxy Tab S9',
+          'Galaxy Tab S8 Ultra','Galaxy Tab S8','Galaxy Tab S6 Lite (2024)','Galaxy Tab A9+','Galaxy Tab A9','Galaxy Tab A8 10.5'
+        ]
+      },
+      {
+        brand: 'Pixel',
+        models: [
+          'Pixel 10 Pro Fold','Pixel 10 Pro XL','Pixel 10 Pro','Pixel 10',
+          'Pixel 9 Pro Fold','Pixel 9 Pro XL','Pixel 9 Pro','Pixel 9','Pixel 9A',
+          'Pixel 8 Pro','Pixel 8','Pixel 8A','Pixel Fold','Pixel 7 Pro','Pixel 7','Pixel 7A','Pixel 6 Pro','Pixel 6','Pixel 6A'
+        ]
+      },
+      {
+        brand: 'Motorola',
+        models: [
+          'Moto Razr 50 Ultra / Razr+ (2024)','Moto Razr 50 / Razr (2024)','Moto Razr 40 Ultra / Razr+ (2023)',
+          'Moto Edge 50 Ultra','Moto Edge 50 Pro','Moto Edge 50 Fusion','Moto Edge 40',
+          'Moto G Stylus 5G (2025)','Moto G Power (2025)','Moto G 5G (2025)',
+          'Moto G Stylus 5G (2024)','Moto G Power 5G (2024)','Moto G Play (2024)','Moto G 5G (2024)','Moto G Pure'
+        ]
+      }
+    ];
+
+    function getMobileSentrixPricing(modelName, partType, brand) {
+      const m = String(modelName || '').toLowerCase();
+      const b = String(brand || '').toLowerCase();
+      const isApple = b.includes('apple') || b.includes('iphone') || b.includes('ipad') || m.includes('iphone') || m.includes('ipad');
+      const isSamsung = b.includes('samsung') || m.includes('galaxy') || m.includes('ultra') || m.includes('z fold');
+
+      let tier = 'legacy';
+      if (m.includes('17') || m.includes('s25') || m.includes('pixel 10')) tier = 'flagship_2025';
+      else if (m.includes('16') || m.includes('s24') || m.includes('pixel 9')) tier = 'flagship_2024';
+      else if (m.includes('15') || m.includes('s23') || m.includes('pixel 8')) tier = 'mid_2023';
+      else if (m.includes('14') || m.includes('13') || m.includes('s22') || m.includes('pixel 7')) tier = 'mid_2022';
+
+      const code = String(modelName || 'MODEL').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8);
+      const map = {
+        screen: {
+          flagship_2025: [isApple ? 175 : isSamsung ? 210 : 165, 120, isApple ? 'XO7 Soft OLED Pro' : 'Service Pack Dynamic AMOLED 2X'],
+          flagship_2024: [isApple ? 149 : isSamsung ? 185 : 145, 100, isApple ? 'XO7 Soft OLED' : 'Service Pack Dynamic AMOLED'],
+          mid_2023: [isApple ? 98 : isSamsung ? 135 : 110, 90, isApple ? 'XO7 OLED' : 'Service Pack AMOLED'],
+          mid_2022: [isApple ? 52 : isSamsung ? 88 : 72, 75, isApple ? 'Prime OLED / Incell' : 'Service Pack OLED'],
+          legacy: [isApple ? 24 : isSamsung ? 48 : 38, 65, isApple ? 'Premium Incell' : 'OEM Grade LCD/OLED']
+        },
+        battery: {
+          flagship_2025: [24.5, 64.5, 'Ampsentrix Plus High Capacity'],
+          flagship_2024: [24.5, 64.5, 'Ampsentrix Plus High Capacity'],
+          mid_2023: [18.5, 60.5, 'Ampsentrix Plus'],
+          mid_2022: [14.5, 54.5, 'Ampsentrix Standard'],
+          legacy: [9.5, 49.5, 'Ampsentrix Standard']
+        },
+        port: {
+          flagship_2025: [14.5, 64.5, isApple ? 'Premium Flex' : 'OEM Sub-board'],
+          flagship_2024: [14.5, 64.5, isApple ? 'Premium Flex' : 'OEM Sub-board'],
+          mid_2023: [11.5, 57.5, isApple ? 'Premium Flex' : 'OEM Sub-board'],
+          mid_2022: [6.5, 52.5, isApple ? 'Premium Flex' : 'OEM Sub-board'],
+          legacy: [6.5, 52.5, isApple ? 'Premium Flex' : 'OEM Sub-board']
+        },
+        backglass: {
+          flagship_2025: [18.5, 76.5, 'Rear Glass w/ Adhesive'],
+          flagship_2024: [18.5, 76.5, 'Rear Glass w/ Adhesive'],
+          mid_2023: [13.5, 71.5, 'Rear Glass w/ Adhesive'],
+          mid_2022: [7.5, 57.5, 'Rear Glass w/ Adhesive'],
+          legacy: [7.5, 57.5, 'Rear Glass w/ Adhesive']
+        },
+        camera: {
+          flagship_2025: [68, 81, 'OEM Rear Camera Module'],
+          flagship_2024: [68, 81, 'OEM Rear Camera Module'],
+          mid_2023: [45, 74, 'OEM Rear Camera Module'],
+          mid_2022: [22, 57, 'OEM Rear Camera Module'],
+          legacy: [22, 57, 'OEM Rear Camera Module']
+        },
+        housing: {
+          flagship_2025: [78, 97, 'Full Frame Housing w/ Small Parts'],
+          flagship_2024: [78, 97, 'Full Frame Housing w/ Small Parts'],
+          mid_2023: [52, 83, 'Full Frame Housing w/ Small Parts'],
+          mid_2022: [28, 61, 'Full Frame Housing w/ Small Parts'],
+          legacy: [28, 61, 'Full Frame Housing w/ Small Parts']
+        },
+        board: {
+          flagship_2025: [98, 162, 'OEM Logic Board / IC'],
+          flagship_2024: [98, 162, 'OEM Logic Board / IC'],
+          mid_2023: [68, 142, 'OEM Logic Board / IC'],
+          mid_2022: [35, 85, 'OEM Logic Board / IC'],
+          legacy: [35, 85, 'OEM Logic Board / IC']
+        }
+      };
+      const entry = (map[partType] || map.screen)[tier];
+      const prefix = { screen: 'SCR', battery: 'AMP', port: 'CHG', backglass: 'BGL', camera: 'CAM', housing: 'HSG', board: 'BRD' }[partType] || 'PRT';
+      const label = {
+        screen: 'Display Screen Assembly',
+        battery: 'Battery Pack (Zero Cycle)',
+        port: 'Charging Port Flex / Board',
+        backglass: 'Rear Back Glass Cover',
+        camera: 'Rear Camera Module',
+        housing: 'Full Rear Housing Assembly',
+        board: 'Logic Board / IC Assembly'
+      }[partType] || 'Replacement Part';
+
+      return {
+        partType,
+        partName: label,
+        qualityGrade: entry[2],
+        wholesaleCost: entry[0],
+        suggestedRetail: Math.round(entry[0] + entry[1]),
+        msSku: `MS-${prefix}-${code}`
+      };
+    }
+
+    /* ===================================================================== */
+    /* Application State                                                     */
+    /* ===================================================================== */
+    const state = {
+      isGas: Boolean(window.google && window.google.script && window.google.script.run),
+      loading: true,
+      activeView: 'dashboard',
+      compactMode: localStorage.getItem('pos_compact_mode') === 'true',
+      isUnlocked: sessionStorage.getItem('pos_unlocked') === 'true',
+      transactions: [],
+      inventory: [],
+      workHours: [],
+      partUsage: [],
+      categories: [...DEFAULT_CATEGORIES],
+      auditLog: [],
+      backupHistory: [],
+      settings: {
+        storeName: 'All Cellular & Repair',
+        storeAddress: '925 W Baseline Rd, Suite 106, Tempe, AZ 85283',
+        storePhone: '(623) 234-0967',
+        storeEmail: 'allcellularandrepairtempe@gmail.com',
+        taxRate: 0.081,
+        adminName: 'Admin'
+      },
+      backupConfig: {
+        enabled: false,
+        interval: 'daily',
+        folderId: '',
+        folderName: 'All Cellular & Repair Backups',
+        lastBackupTime: '',
+        lastBackupFileName: '',
+        lastBackupUrl: '',
+        lastBackupSource: ''
+      },
+      spreadsheetUrl: '',
+      spreadsheetName: '',
+      ownerEmail: '',
+      triggersActive: false,
+
+      // Filters
+      datePreset: 'all', // 'all' | 'today' | '7d' | 'month' | 'custom'
+      customStart: '',
+      customEnd: '',
+      searchQuery: '',
+      searchAllTime: true,
+      txTypeFilter: 'all',
+      txStatusFilter: 'all',
+      expandedTxIds: {},
+
+      // Inventory filters
+      invSearch: '',
+      invCategory: 'all',
+      invLowOnly: false,
+      lowStockExpanded: false,
+      lowStockDismissed: false,
+
+      // Catalog selection
+      catalogBrand: 'iPhone',
+      catalogModel: 'iPhone 16 Pro',
+      catalogPart: 'screen',
+
+      // Charts
+      charts: { trend: null, category: null, payment: null }
+    };
+
+    if (state.compactMode) document.documentElement.classList.add('compact-mode');
+
+    /* ===================================================================== */
+    /* Client API Bridge (google.script.run with localStorage demo fallback) */
+    /* ===================================================================== */
+    const LOCAL_KEY = 'all_cellular_gas_preview_v1';
+
+    function loadLocalDb() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        transactions: [],
+        inventory: [],
+        workHours: [],
+        partUsage: [],
+        categories: [...DEFAULT_CATEGORIES],
+        settings: { ...state.settings },
+        backupConfig: { ...state.backupConfig },
+        auditLog: []
+      };
+    }
+
+    function saveLocalDb(db) {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(db)); } catch (e) {}
+    }
+
+    function callServer(fnName, ...args) {
+      if (state.isGas) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
+            [fnName](...args);
+        });
+      }
+
+      // Local preview fallback for testing outside Google Apps Script
+      return new Promise((resolve, reject) => {
+        setTimeout(() => {
+          const db = loadLocalDb();
+          const nowIso = new Date().toISOString();
+          const genId = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+          try {
+            if (fnName === 'bootstrapData') {
+              resolve({ ...db, spreadsheetUrl: '', spreadsheetName: 'Local Preview Storage', ownerEmail: '', triggersActive: Boolean(db.backupConfig?.enabled) });
+            } else if (fnName === 'verifyPasscode') {
+              const ok = String(args[0] || '').trim() === 'Cellular01' && String(args[1] || '') === '123458';
+              resolve({ ok, message: ok ? 'Unlocked' : 'Invalid User ID or Password' });
+            } else if (fnName === 'updatePasscode') {
+              resolve({ ok: true, userId: args[2] });
+            } else if (fnName === 'saveTransaction') {
+              const tx = { ...args[0] };
+              const idx = db.transactions.findIndex(t => t.id === tx.id);
+              if (idx >= 0) {
+                tx.updatedAt = nowIso;
+                db.transactions[idx] = tx;
+                db.auditLog.unshift({ id: genId('aud'), timestamp: nowIso, action: 'EDIT', transactionId: tx.id, summary: `Updated ${tx.category} ($${Number(tx.amount).toFixed(2)})` });
+              } else {
+                tx.id = tx.id || genId('tx');
+                tx.createdAt = nowIso;
+                tx.updatedAt = nowIso;
+                db.transactions.unshift(tx);
+              }
+              saveLocalDb(db);
+              resolve(tx);
+            } else if (fnName === 'deleteTransaction') {
+              const [id, u, p] = args;
+              if (u !== 'Cellular01' || p !== '123458') return reject(new Error('Invalid User ID or Password.'));
+              const prev = db.transactions.find(t => t.id === id);
+              db.transactions = db.transactions.filter(t => t.id !== id);
+              db.auditLog.unshift({ id: genId('aud'), timestamp: nowIso, action: 'DELETE', transactionId: id, summary: `Deleted ${prev?.category || 'Entry'} ($${Number(prev?.amount || 0).toFixed(2)})` });
+              saveLocalDb(db);
+              resolve({ ok: true, id });
+            } else if (fnName === 'saveInventoryItem') {
+              const item = { ...args[0] };
+              const idx = db.inventory.findIndex(i => i.id === item.id);
+              item.updatedAt = nowIso;
+              if (idx >= 0) db.inventory[idx] = item;
+              else { item.id = item.id || genId('inv'); db.inventory.unshift(item); }
+              saveLocalDb(db);
+              resolve(item);
+            } else if (fnName === 'deleteInventoryItem') {
+              db.inventory = db.inventory.filter(i => i.id !== args[0]);
+              saveLocalDb(db);
+              resolve({ ok: true, id: args[0] });
+            } else if (fnName === 'recordPartUsage') {
+              const u = args[0];
+              const item = db.inventory.find(i => i.id === u.partId);
+              if (!item) return reject(new Error('Part not found.'));
+              const qty = Number(u.quantity) || 0;
+              item.quantity = u.reason === 'return' ? item.quantity + qty : Math.max(0, item.quantity - qty);
+              const rec = { id: genId('use'), ...u, partName: item.name, timestamp: nowIso };
+              db.partUsage.unshift(rec);
+              saveLocalDb(db);
+              resolve({ usage: rec, updatedItem: item });
+            } else if (fnName === 'saveWorkHour') {
+              const wh = { ...args[0] };
+              const idx = db.workHours.findIndex(w => w.id === wh.id);
+              if (idx >= 0) db.workHours[idx] = wh;
+              else { wh.id = wh.id || genId('wh'); wh.createdAt = nowIso; db.workHours.unshift(wh); }
+              saveLocalDb(db);
+              resolve(wh);
+            } else if (fnName === 'deleteWorkHour') {
+              db.workHours = db.workHours.filter(w => w.id !== args[0]);
+              saveLocalDb(db);
+              resolve({ ok: true });
+            } else if (fnName === 'saveSettings') {
+              db.settings = { ...db.settings, ...args[0] };
+              saveLocalDb(db);
+              resolve(db.settings);
+            } else if (fnName === 'configureBackupTrigger') {
+              db.backupConfig = { ...db.backupConfig, ...args[0] };
+              saveLocalDb(db);
+              resolve({ ok: true, backupConfig: db.backupConfig, triggersActive: Boolean(db.backupConfig.enabled) });
+            } else if (fnName === 'createDriveBackup') {
+              db.backupConfig.lastBackupTime = nowIso;
+              db.backupConfig.lastBackupFileName = `Preview_Backup_${nowIso.slice(0, 10)}.json`;
+              db.backupConfig.lastBackupSource = args[0] || 'manual';
+              saveLocalDb(db);
+              resolve({ success: true, fileName: db.backupConfig.lastBackupFileName, folderName: db.backupConfig.folderName, backupConfig: db.backupConfig });
+            } else if (fnName === 'getDriveBackupHistory') {
+              resolve([]);
+            } else if (fnName === 'setupAndRepairSheets') {
+              resolve({ ok: true });
+            } else if (fnName === 'restoreFromBackupJson') {
+              const [jsonStr, u, p] = args;
+              if (u !== 'Cellular01' || p !== '123458') return reject(new Error('Invalid User ID or Password.'));
+              const parsed = JSON.parse(jsonStr);
+              const d = parsed.data || parsed;
+              if (Array.isArray(d.transactions)) db.transactions = d.transactions;
+              if (Array.isArray(d.inventory)) db.inventory = d.inventory;
+              if (Array.isArray(d.workHours)) db.workHours = d.workHours;
+              saveLocalDb(db);
+              resolve({ ...db, triggersActive: Boolean(db.backupConfig?.enabled) });
+            } else if (fnName === 'sendReceiptEmail' || fnName === 'sendSummaryReportEmail') {
+              resolve({ ok: true, sentTo: args[1] || args[0] });
+            } else {
+              resolve({ ok: true });
+            }
+          } catch (err) {
+            reject(err);
+          }
+        }, 120);
+      });
+    }
+
+    /* ===================================================================== */
+    /* Formatting & Helpers                                                  */
+    /* ===================================================================== */
+    function esc(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtCurrency(n) {
+      const val = Number(n) || 0;
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+    }
+
+    function fmtTxnId(id, idx) {
+      if (id) return 'TXN-' + String(id).replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase();
+      return 'TXN-' + String((idx || 0) + 1).padStart(4, '0');
+    }
+
+    function fmtDateTime(dateStr, fallbackIso) {
+      const raw = dateStr || fallbackIso;
+      if (!raw) return '—';
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+
+    function fmtDateOnly(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr.length === 10 ? dateStr + 'T12:00:00' : dateStr);
+      if (isNaN(d.getTime())) return String(dateStr);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function toDatetimeLocal(date) {
+      const d = date ? new Date(date) : new Date();
+      if (isNaN(d.getTime())) return new Date().toISOString().slice(0, 16);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function todayDateStr() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function toast(message, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const id = 't_' + Math.random().toString(36).slice(2, 7);
+      const colorClass = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'warning'
+        ? 'bg-amber-600 text-white'
+        : 'bg-slate-900 text-white';
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 fade-in ${colorClass}`;
+      el.innerHTML = `<span>${esc(message)}</span><button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-xs">Dismiss</button>`;
+      root.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 4200);
+    }
+
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('global-banner');
+      if (!message) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      const cls = type === 'error'
+        ? 'bg-rose-50 border-rose-200 text-rose-800'
+        : 'bg-amber-50 border-amber-200 text-amber-900';
+      banner.className = 'max-w-[1400px] w-full mx-auto px-4 sm:px-6 pt-4';
+      banner.innerHTML = `
+        <div class="border rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-3 ${cls}">
+          <span>${esc(message)}</span>
+          <div class="flex items-center gap-3 shrink-0">
+            ${type === 'error' ? `<button type="button" onclick="initApp()" class="underline font-semibold">Retry</button>` : ''}
+            <button type="button" onclick="showBanner('')" class="opacity-70 hover:opacity-100">Dismiss</button>
+          </div>
+        </div>`;
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(val) {
+      const s = String(val === null || val === undefined ? '' : val);
+      if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+      return s;
+    }
+
+    /* ===================================================================== */
+    /* Bootstrapping & Navigation                                            */
+    /* ===================================================================== */
+    async function initApp() {
+      document.getElementById('loading-view').classList.remove('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+      try {
+        const data = await callServer('bootstrapData');
+        state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+        state.inventory = Array.isArray(data.inventory) ? data.inventory : [];
+        state.workHours = Array.isArray(data.workHours) ? data.workHours : [];
+        state.partUsage = Array.isArray(data.partUsage) ? data.partUsage : [];
+        state.categories = Array.isArray(data.categories) && data.categories.length ? data.categories : [...DEFAULT_CATEGORIES];
+        state.auditLog = Array.isArray(data.auditLog) ? data.auditLog : [];
+        if (data.settings) state.settings = { ...state.settings, ...data.settings };
+        if (data.backupConfig) state.backupConfig = { ...state.backupConfig, ...data.backupConfig };
+        state.spreadsheetUrl = data.spreadsheetUrl || '';
+        state.spreadsheetName = data.spreadsheetName || '';
+        state.ownerEmail = data.ownerEmail || '';
+        state.triggersActive = Boolean(data.triggersActive);
+
+        if (!state.isGas) {
+          showBanner('Preview mode: Running with local browser storage because this file is not currently inside Google Apps Script. Deploy with Code.gs to connect Google Sheets, Drive backups, and Gmail.', 'info');
+        } else {
+          showBanner('');
+        }
+
+        const footerInfo = document.getElementById('footer-info');
+        if (footerInfo) {
+          footerInfo.innerHTML = `
+            <span>${esc(state.settings.storeName)} · ${esc(state.settings.storeAddress)}</span>
+            <span class="tabular">${esc(state.settings.storePhone)} · ${esc(state.settings.storeEmail)}</span>`;
+        }
+
+        state.loading = false;
+        document.getElementById('loading-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+        render();
+      } catch (err) {
+        state.loading = false;
+        document.getElementById('loading-view').classList.add('hidden');
+        showBanner('Could not load store data: ' + err.message, 'error');
+      }
+    }
+
+    function navigate(view) {
+      state.activeView = view;
+      render();
+      if (view === 'settings') {
+        loadBackupHistory();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlights() {
+      document.querySelectorAll('.nav-link').forEach((btn) => {
+        const active = btn.getAttribute('data-nav') === state.activeView;
+        btn.classList.toggle('border-amber-600', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+    }
+
+    function toggleCompactMode() {
+      state.compactMode = !state.compactMode;
+      localStorage.setItem('pos_compact_mode', String(state.compactMode));
+      document.documentElement.classList.toggle('compact-mode', state.compactMode);
+      render();
+    }
+
+    /* ===================================================================== */
+    /* Filtering & Derived Data                                              */
+    /* ===================================================================== */
+    function getDateFilteredTransactions() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const endOfToday = startOfToday + 86400000 - 1;
+
+      return state.transactions.filter((tx) => {
+        if (state.datePreset === 'all') return true;
+        const t = new Date(tx.date || tx.createdAt).getTime();
+        if (isNaN(t)) return true;
+        if (state.datePreset === 'today') return t >= startOfToday && t <= endOfToday;
+        if (state.datePreset === '7d') return t >= (startOfToday - 6 * 86400000);
+        if (state.datePreset === 'month') {
+          const d = new Date(t);
+          return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        }
+        if (state.datePreset === 'custom') {
+          if (state.customStart) {
+            const s = new Date(state.customStart + 'T00:00:00').getTime();
+            if (t < s) return false;
+          }
+          if (state.customEnd) {
+            const e = new Date(state.customEnd + 'T23:59:59').getTime();
+            if (t > e) return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function getDisplayTransactions() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const source = (q && state.searchAllTime) ? state.transactions : getDateFilteredTransactions();
+      return source.filter((tx) => {
+        if (state.txTypeFilter !== 'all' && tx.type !== state.txTypeFilter) return false;
+        if (state.txStatusFilter !== 'all' && (tx.workStatus || 'Paid') !== state.txStatusFilter) return false;
+        if (!q) return true;
+        const hay = [
+          fmtTxnId(tx.id),
+          tx.category,
+          tx.note,
+          tx.customer?.name,
+          tx.customer?.phone,
+          tx.customer?.email,
+          ...(tx.items || []).map(i => `${i.category || ''} ${i.brand || ''} ${i.model || ''} ${i.imei || ''}`)
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function getLowStockItems() {
+      return state.inventory.filter(item => Number(item.quantity) <= Number(item.minStock));
+    }
+
+    function computeFinancials(list) {
+      let income = 0, expense = 0, refund = 0, cost = 0, due = 0;
+      let cash = 0, card = 0, zelle = 0;
+
+      list.forEach((t) => {
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'income') {
+          income += amt;
+          cost += Number(t.totalCost) || 0;
+          due += Number(t.due) || 0;
+          if (t.paymentSplit) {
+            cash += Number(t.paymentSplit.cash) || 0;
+            card += Number(t.paymentSplit.card) || 0;
+            zelle += Number(t.paymentSplit.zelle) || 0;
+          } else if (t.paymentMethod === 'CARD') card += amt;
+          else if (t.paymentMethod === 'ZELLE') zelle += amt;
+          else cash += amt;
+        } else if (t.type === 'expense') {
+          expense += amt;
+        } else if (t.type === 'refund') {
+          refund += amt;
+        }
+      });
+      const netProfit = income - expense - refund - cost;
+      return { income, expense, refund, cost, due, netProfit, cash, card, zelle };
+    }
+
+    /* ===================================================================== */
+    /* Master Renderer                                                       */
+    /* ===================================================================== */
+    function render() {
+      updateNavHighlights();
+      const root = document.getElementById('app-view');
+      destroyCharts();
+
+      if (state.activeView === 'dashboard') {
+        root.innerHTML = renderDashboard();
+        setTimeout(() => renderCharts(getDateFilteredTransactions()), 0);
+      } else if (state.activeView === 'inventory') {
+        root.innerHTML = renderInventory();
+      } else if (state.activeView === 'workhours') {
+        root.innerHTML = renderWorkHours();
+      } else if (state.activeView === 'catalog') {
+        root.innerHTML = renderCatalog();
+      } else if (state.activeView === 'settings') {
+        root.innerHTML = renderSettings();
+      }
+      refreshIcons();
+    }
+
+    /* ===================================================================== */
+    /* VIEW: Dashboard                                                       */
+    /* ===================================================================== */
+    function renderDashboard() {
+      const dateTxs = getDateFilteredTransactions();
+      const list = getDisplayTransactions();
+      const fin = computeFinancials(dateTxs);
+      const lowStock = getLowStockItems();
+
+      return `
+        <!-- Workspace Toolbar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Shop Ledger</h1>
+            <p class="text-xs text-slate-500 mt-0.5 tabular">
+              ${esc(state.settings.adminName)} · ${dateTxs.length} record${dateTxs.length === 1 ? '' : 's'} in view${state.spreadsheetUrl ? ` · <a href="${esc(state.spreadsheetUrl)}" target="_blank" class="underline hover:text-amber-700">Open Google Sheet</a>` : ''}
+            </p>
+          </div>
+          <div class="flex items-center flex-wrap gap-2">
+            <!-- Date Range Segmented Bar -->
+            <div class="inline-flex items-center p-1 bg-slate-200/70 rounded-lg text-xs font-medium">
+              ${[
+                ['all', 'All Time'],
+                ['today', 'Today'],
+                ['7d', '7 Days'],
+                ['month', 'This Month'],
+                ['custom', 'Custom']
+              ].map(([id, label]) => `
+                <button type="button" onclick="setDatePreset('${id}')" class="px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition-colors ${state.datePreset === id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">${label}</button>
+              `).join('')}
+            </div>
+
+            <button type="button" onclick="toggleCompactMode()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
+              <i data-lucide="${state.compactMode ? 'minimize-2' : 'maximize-2'}" class="w-3.5 h-3.5"></i>
+              <span>Compact: ${state.compactMode ? 'On' : 'Off'}</span>
+            </button>
+
+            <button type="button" onclick="openEmailSummaryModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              <span>Email Report</span>
+            </button>
+
+            <button type="button" onclick="handleLockToggle()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
+              <i data-lucide="${state.isUnlocked ? 'lock-open' : 'lock'}" class="w-3.5 h-3.5"></i>
+              <span>${state.isUnlocked ? 'Lock' : 'Unlock'}</span>
+            </button>
+          </div>
+        </div>
+
+        ${state.datePreset === 'custom' ? `
+          <div class="surface p-3 flex flex-wrap items-center gap-3 text-xs">
+            <label class="text-slate-600 font-medium">From <input type="date" value="${esc(state.customStart)}" onchange="state.customStart=this.value;render();" class="input-field ml-1 py-1 text-xs" /></label>
+            <label class="text-slate-600 font-medium">To <input type="date" value="${esc(state.customEnd)}" onchange="state.customEnd=this.value;render();" class="input-field ml-1 py-1 text-xs" /></label>
+          </div>
+        ` : ''}
+
+        <!-- Low-Stock Alert Banner -->
+        ${lowStock.length > 0 && !state.lowStockDismissed ? `
+          <div class="surface border-rose-200 bg-rose-50/70 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold text-slate-900">Low Stock Alert · ${lowStock.length} item${lowStock.length === 1 ? '' : 's'} at or below minimum</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Review low-stock parts and create a purchase order draft to restock.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="state.lowStockExpanded=!state.lowStockExpanded;render();" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap">${state.lowStockExpanded ? 'Hide List' : 'View List'}</button>
+                <button type="button" onclick="openPoDraftModal()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap">Reorder Draft</button>
+                <button type="button" onclick="state.lowStockDismissed=true;render();" class="p-1.5 text-slate-500 hover:text-slate-800" title="Dismiss"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            ${state.lowStockExpanded ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2 border-t border-rose-200/70">
+                ${lowStock.map(item => `
+                  <div class="bg-white border border-rose-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-slate-900 truncate">${esc(item.name)}</div>
+                      <div class="text-slate-500 tabular">${esc(item.category)} · Stock ${item.quantity} / Min ${item.minStock}</div>
+                    </div>
+                    <button type="button" onclick="navigate('inventory')" class="text-rose-700 font-medium hover:underline shrink-0">Open</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="surface p-5">
+            <div class="text-xs font-medium text-slate-500">Total Revenue</div>
+            <div class="kpi-value text-2xl font-bold font-mono tabular text-slate-900 mt-1">${fmtCurrency(fin.income)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 tabular">Cash ${fmtCurrency(fin.cash)} · Card ${fmtCurrency(fin.card)} · Zelle ${fmtCurrency(fin.zelle)}</div>
+          </div>
+          <div class="surface p-5">
+            <div class="text-xs font-medium text-slate-500">Expenses &amp; Refunds</div>
+            <div class="kpi-value text-2xl font-bold font-mono tabular text-rose-700 mt-1">${fmtCurrency(fin.expense + fin.refund)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 tabular">Expenses ${fmtCurrency(fin.expense)} · Refunds ${fmtCurrency(fin.refund)}</div>
+          </div>
+          <div class="surface p-5">
+            <div class="text-xs font-medium text-slate-500">Net Profit</div>
+            <div class="kpi-value text-2xl font-bold font-mono tabular ${fin.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-1">${fmtCurrency(fin.netProfit)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 tabular">After ${fmtCurrency(fin.cost)} item cost</div>
+          </div>
+          <div class="surface p-5">
+            <div class="text-xs font-medium text-slate-500">Outstanding Due</div>
+            <div class="kpi-value text-2xl font-bold font-mono tabular ${fin.due > 0 ? 'text-amber-700' : 'text-slate-900'} mt-1">${fmtCurrency(fin.due)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 tabular">${dateTxs.filter(t => Number(t.due) > 0).length} open balance${dateTxs.filter(t => Number(t.due) > 0).length === 1 ? '' : 's'}</div>
+          </div>
+        </div>
+
+        <!-- Analytics Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="surface p-5 lg:col-span-2 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-semibold text-slate-900">Revenue vs. Expenses</h2>
+              <span class="text-xs text-slate-500">By date</span>
+            </div>
+            <div class="h-60 relative">
+              <canvas id="chart-trend"></canvas>
+            </div>
+          </div>
+          <div class="surface p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-semibold text-slate-900">Payment Mix</h2>
+              <span class="text-xs text-slate-500">Income total</span>
+            </div>
+            <div class="h-60 relative">
+              <canvas id="chart-payment"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Table -->
+        <div class="surface overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Recent Activity</h2>
+              <p class="text-xs text-slate-500 tabular">${list.length} matching transaction${list.length === 1 ? '' : 's'}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="tx-search" type="text" value="${esc(state.searchQuery)}" oninput="handleTxSearch(this.value)" placeholder="Search customer, phone, item..." class="input-field pl-9 w-56 sm:w-64 text-xs" />
+              </div>
+              <select onchange="state.txTypeFilter=this.value;render();" class="input-field text-xs py-1.5">
+                <option value="all" ${state.txTypeFilter === 'all' ? 'selected' : ''}>All Types</option>
+                <option value="income" ${state.txTypeFilter === 'income' ? 'selected' : ''}>Income</option>
+                <option value="expense" ${state.txTypeFilter === 'expense' ? 'selected' : ''}>Expense</option>
+                <option value="refund" ${state.txTypeFilter === 'refund' ? 'selected' : ''}>Refund</option>
+              </select>
+              <select onchange="state.txStatusFilter=this.value;render();" class="input-field text-xs py-1.5">
+                <option value="all" ${state.txStatusFilter === 'all' ? 'selected' : ''}>All Statuses</option>
+                ${WORK_STATUSES.map(s => `<option value="${esc(s)}" ${state.txStatusFilter === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+              </select>
+              <button type="button" onclick="exportTransactionsCSV()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>CSV</span>
+              </button>
+            </div>
+          </div>
+
+          ${state.searchQuery.trim() ? `
+            <div class="px-5 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between text-xs text-amber-900">
+              <span>${state.searchAllTime ? `Searching all-time history (${state.transactions.length} records)` : `Searching current date range (${dateTxs.length} records)`}</span>
+              <button type="button" onclick="state.searchAllTime=!state.searchAllTime;render();" class="underline font-semibold">${state.searchAllTime ? 'Current range only' : 'Search all-time'}</button>
+            </div>
+          ` : ''}
+
+          ${list.length === 0 ? `
+            <div class="p-12 text-center">
+              <p class="text-sm font-medium text-slate-900">No transactions found</p>
+              <p class="text-xs text-slate-500 mt-1">Record a new repair, product sale, or expense to populate the ledger.</p>
+              <button type="button" onclick="openPosModal()" class="btn-primary mt-4 px-4 py-2 rounded-lg text-sm font-semibold">Log First Entry</button>
+            </div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                    <th class="py-3 px-4 whitespace-nowrap">Receipt / Date</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Customer</th>
+                    <th class="py-3 px-4">Category &amp; Items</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Status</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Total</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map((t, idx) => renderTransactionRow(t, idx)).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderTransactionRow(t, idx) {
+      const txnId = fmtTxnId(t.id, idx);
+      const isExpanded = Boolean(state.expandedTxIds[t.id]);
+      const itemsSummary = (t.items && t.items.length)
+        ? t.items.map(i => `${i.category}${i.model ? ` (${i.model})` : ''} ×${i.quantity}`).join(', ')
+        : (t.note || '—');
+      const statusLabel = t.workStatus || (t.type === 'income' ? 'Paid' : t.type.toUpperCase());
+      const statusColor = statusLabel === 'Paid' || statusLabel === 'Pickup'
+        ? 'text-emerald-700'
+        : statusLabel === 'Bill Due' || statusLabel === 'Return'
+        ? 'text-rose-700'
+        : 'text-amber-700';
+      const amtColor = t.type === 'income' ? 'text-slate-900' : t.type === 'refund' ? 'text-amber-700' : 'text-rose-700';
+      const amtPrefix = t.type === 'income' ? '' : '-';
+      const hasChecklist = Array.isArray(t.repairChecklist) && t.repairChecklist.length > 0;
+      const passedCount = hasChecklist ? t.repairChecklist.filter(c => c.checked).length : 0;
+
+      const mainRow = `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-3 px-4 align-top whitespace-nowrap">
+            <div class="font-mono text-xs font-semibold text-slate-900 tabular">${esc(txnId)}</div>
+            <div class="text-xs text-slate-500 tabular mt-0.5">${esc(fmtDateTime(t.date, t.createdAt))}</div>
+          </td>
+          <td class="py-3 px-4 align-top whitespace-nowrap">
+            ${t.customer?.name ? `
+              <button type="button" onclick="openCustomerHistory('${esc(t.customer.name)}')" class="text-sm font-medium text-slate-900 hover:text-amber-700 hover:underline text-left">${esc(t.customer.name)}</button>
+            ` : `<span class="text-sm text-slate-500">Walk-In</span>`}
+            <div class="text-xs text-slate-500 tabular mt-0.5">${esc(t.customer?.phone || t.customer?.email || 'No contact')}</div>
+          </td>
+          <td class="py-3 px-4 align-top max-w-xs">
+            <div class="text-sm font-medium text-slate-900">${esc(t.category)}</div>
+            <div class="text-xs text-slate-500 truncate mt-0.5" title="${esc(itemsSummary)}">${esc(itemsSummary)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">
+              ${esc(t.type.toUpperCase())} · ${esc(t.paymentSplit ? 'Split' : (t.paymentMethod || 'CASH'))}${hasChecklist ? ` · Checklist ${passedCount}/${t.repairChecklist.length}` : ''}
+            </div>
+          </td>
+          <td class="py-3 px-4 align-top whitespace-nowrap">
+            <div class="text-xs font-semibold ${statusColor}">${esc(statusLabel)}</div>
+            ${Number(t.due) > 0 ? `<div class="text-xs font-mono text-rose-600 tabular mt-0.5">Due ${fmtCurrency(t.due)}</div>` : ''}
+          </td>
+          <td class="py-3 px-4 align-top text-right whitespace-nowrap">
+            <div class="font-mono text-sm font-semibold tabular ${amtColor}">${amtPrefix}${fmtCurrency(t.amount)}</div>
+            ${Number(t.totalCost) > 0 ? `<div class="text-xs font-mono text-emerald-700 tabular mt-0.5">Profit ${fmtCurrency(t.profit !== undefined ? t.profit : ((t.subTotal - t.discount) - t.totalCost))}</div>` : ''}
+          </td>
+          <td class="py-3 px-4 align-top text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="toggleTxExpand('${esc(t.id)}')" class="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100" title="Details &amp; Checklist">
+                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="printInvoicePdf('${esc(t.id)}', ${idx})" class="btn-secondary px-2 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1" title="Print PDF Invoice">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">PDF</span>
+              </button>
+              <button type="button" onclick="openEmailReceiptModal('${esc(t.id)}')" class="p-1.5 rounded-md text-slate-500 hover:text-amber-700 hover:bg-amber-50" title="Email Receipt">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="openPosModal('${esc(t.id)}')" class="p-1.5 rounded-md text-slate-500 hover:text-amber-700 hover:bg-amber-50" title="Edit">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="confirmDeleteTransaction('${esc(t.id)}')" class="p-1.5 rounded-md text-slate-500 hover:text-rose-700 hover:bg-rose-50" title="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+
+      if (!isExpanded) return mainRow;
+
+      const detailRow = `
+        <tr class="bg-slate-50/70">
+          <td colspan="6" class="px-4 py-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+              <div class="space-y-2">
+                <div class="font-semibold text-slate-800">Line Items &amp; Notes</div>
+                ${(t.items && t.items.length) ? `
+                  <div class="divide-y divide-slate-200 border border-slate-200 rounded-lg bg-white">
+                    ${t.items.map(item => `
+                      <div class="px-3 py-2 flex items-center justify-between gap-2">
+                        <div>
+                          <div class="font-medium text-slate-900">${esc(item.category)} × ${item.quantity}</div>
+                          <div class="text-slate-500 tabular">${[item.brand, item.model, item.quality, item.storage, item.color, item.imei ? 'IMEI ' + item.imei : ''].filter(Boolean).map(esc).join(' · ') || 'Standard item'}</div>
+                        </div>
+                        <div class="font-mono font-semibold text-slate-900 tabular">${fmtCurrency(item.amount * item.quantity)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : '<p class="text-slate-500">No detailed line items recorded.</p>'}
+                ${t.note ? `<p class="text-slate-600"><strong>Note:</strong> ${esc(t.note)}</p>` : ''}
+                <div class="text-slate-500 tabular">Subtotal ${fmtCurrency(t.subTotal || t.amount)} · Discount ${fmtCurrency(t.discount)} · Tax ${fmtCurrency(t.tax)} · Advance ${fmtCurrency(t.advance)} · Due ${fmtCurrency(t.due)}</div>
+              </div>
+
+              ${hasChecklist ? `
+                <div class="space-y-2">
+                  <div class="font-semibold text-slate-800">Diagnostic Checklist (${passedCount}/${t.repairChecklist.length} passed)</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    ${t.repairChecklist.map(chk => `
+                      <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-amber-300">
+                        <input type="checkbox" ${chk.checked ? 'checked' : ''} onchange="toggleChecklistItem('${esc(t.id)}', '${esc(chk.id)}')" class="accent-amber-600" />
+                        <span class="${chk.checked ? 'text-slate-900 font-medium' : 'text-slate-600'}">${esc(chk.label)}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </td>
+        </tr>`;
+      return mainRow + detailRow;
+    }
+
+    function setDatePreset(preset) {
+      state.datePreset = preset;
+      render();
+    }
+
+    function handleTxSearch(val) {
+      state.searchQuery = val;
+      const inputEl = document.getElementById('tx-search');
+      const pos = inputEl ? inputEl.selectionStart : val.length;
+      render();
+      const restored = document.getElementById('tx-search');
+      if (restored) {
+        restored.focus();
+        try { restored.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    }
+
+    function toggleTxExpand(id) {
+      state.expandedTxIds[id] = !state.expandedTxIds[id];
+      render();
+    }
+
+    async function toggleChecklistItem(txId, itemId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx || !Array.isArray(tx.repairChecklist)) return;
+      const updated = JSON.parse(JSON.stringify(tx));
+      updated.repairChecklist = updated.repairChecklist.map(c => c.id === itemId ? { ...c, checked: !c.checked } : c);
+      try {
+        const saved = await callServer('saveTransaction', updated);
+        const i = state.transactions.findIndex(t => t.id === txId);
+        if (i >= 0) state.transactions[i] = saved;
+        toast('Checklist updated');
+        render();
+      } catch (err) {
+        toast('Failed to update checklist: ' + err.message, 'error');
+      }
+    }
+
+    function destroyCharts() {
+      ['trend', 'category', 'payment'].forEach(k => {
+        if (state.charts[k]) {
+          state.charts[k].destroy();
+          state.charts[k] = null;
+        }
+      });
+    }
+
+    function renderCharts(txList) {
+      if (!window.Chart) return;
+      const trendEl = document.getElementById('chart-trend');
+      const payEl = document.getElementById('chart-payment');
+
+      if (trendEl) {
+        const byDay = {};
+        txList.forEach(t => {
+          const d = String(t.date || t.createdAt || '').slice(0, 10) || 'Other';
+          if (!byDay[d]) byDay[d] = { inc: 0, exp: 0 };
+          if (t.type === 'income') byDay[d].inc += Number(t.amount) || 0;
+          else byDay[d].exp += Number(t.amount) || 0;
+        });
+        const labels = Object.keys(byDay).sort().slice(-14);
+        state.charts.trend = new Chart(trendEl, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['No data'],
+            datasets: [
+              { label: 'Revenue', data: labels.length ? labels.map(l => byDay[l].inc) : [0], backgroundColor: '#d97706', borderRadius: 4 },
+              { label: 'Expenses / Refunds', data: labels.length ? labels.map(l => byDay[l].exp) : [0], backgroundColor: '#cbd5e1', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { family: 'Outfit', size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => '$' + v, font: { family: 'JetBrains Mono', size: 10 } } },
+              x: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } }
+            }
+          }
+        });
+      }
+
+      if (payEl) {
+        const fin = computeFinancials(txList);
+        const total = fin.cash + fin.card + fin.zelle;
+        state.charts.payment = new Chart(payEl, {
+          type: 'doughnut',
+          data: {
+            labels: ['Cash', 'Card', 'Zelle'],
+            datasets: [{
+              data: total > 0 ? [fin.cash, fin.card, fin.zelle] : [1, 0, 0],
+              backgroundColor: total > 0 ? ['#16a34a', '#0f172a', '#d97706'] : ['#e2e8f0', '#e2e8f0', '#e2e8f0'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { family: 'Outfit', size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    function exportTransactionsCSV() {
+      const list = getDisplayTransactions();
+      const headers = ['Receipt ID', 'Date', 'Type', 'Category', 'Subtotal', 'Discount', 'Tax', 'Total', 'Advance', 'Due', 'Cost', 'Profit', 'Payment', 'Status', 'Customer', 'Phone', 'Email', 'Note'];
+      const rows = list.map((t, i) => [
+        fmtTxnId(t.id, i), fmtDateTime(t.date, t.createdAt), t.type, t.category,
+        t.subTotal, t.discount, t.tax, t.amount, t.advance, t.due,
+        t.totalCost || 0, t.profit || 0, t.paymentMethod, t.workStatus || '',
+        t.customer?.name || '', t.customer?.phone || '', t.customer?.email || '', t.note || ''
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+      downloadFile(`All_Cellular_Transactions_${todayDateStr()}.csv`, csv, 'text/csv');
+    }
+
+    /* ===================================================================== */
+    /* VIEW: Inventory                                                       */
+    /* ===================================================================== */
+    function renderInventory() {
+      const q = state.invSearch.trim().toLowerCase();
+      const categories = [...new Set(state.inventory.map(i => i.category).filter(Boolean))];
+      const filtered = state.inventory.filter(item => {
+        if (state.invCategory !== 'all' && item.category !== state.invCategory) return false;
+        if (state.invLowOnly && Number(item.quantity) > Number(item.minStock)) return false;
+        if (!q) return true;
+        return `${item.name} ${item.category} ${item.brand || ''} ${item.model || ''} ${item.serialNumber || ''}`.toLowerCase().includes(q);
+      });
+      const totalValue = state.inventory.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.quantity) || 0)), 0);
+      const lowCount = getLowStockItems().length;
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Inventory &amp; Parts</h1>
+            <p class="text-xs text-slate-500 mt-0.5 tabular">${state.inventory.length} SKUs · Value ${fmtCurrency(totalValue)} · ${lowCount} low stock</p>
+          </div>
+          <div class="flex items-center flex-wrap gap-2">
+            ${lowCount > 0 ? `<button type="button" onclick="openPoDraftModal()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-semibold text-rose-700 border-rose-200 hover:bg-rose-50">Reorder Draft (${lowCount})</button>` : ''}
+            <button type="button" onclick="openPartUsageModal()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i><span>Log Part Usage</span>
+            </button>
+            <button type="button" onclick="exportInventoryCSV()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">CSV</button>
+            <button type="button" onclick="openInventoryModal()" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Part</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="surface overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <input id="inv-search" type="text" value="${esc(state.invSearch)}" oninput="state.invSearch=this.value;render();" placeholder="Search part name, model, serial..." class="input-field text-xs w-60" />
+            <select onchange="state.invCategory=this.value;render();" class="input-field text-xs py-1.5">
+              <option value="all">All Categories</option>
+              ${categories.map(c => `<option value="${esc(c)}" ${state.invCategory === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 ml-1 cursor-pointer">
+              <input type="checkbox" ${state.invLowOnly ? 'checked' : ''} onchange="state.invLowOnly=this.checked;render();" class="accent-rose-600" />
+              <span>Low stock only</span>
+            </label>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="p-12 text-center">
+              <p class="text-sm font-medium text-slate-900">No inventory items match</p>
+              <p class="text-xs text-slate-500 mt-1">Add screens, batteries, accessories, or retail items to track stock levels.</p>
+              <button type="button" onclick="openInventoryModal()" class="btn-primary mt-4 px-4 py-2 rounded-lg text-xs font-semibold">Add First Part</button>
+            </div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                    <th class="py-3 px-4">Part / Item</th>
+                    <th class="py-3 px-4">Category</th>
+                    <th class="py-3 px-4 text-right">Stock</th>
+                    <th class="py-3 px-4 text-right">Unit Cost</th>
+                    <th class="py-3 px-4 text-right">Value</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map(item => {
+                    const isLow = Number(item.quantity) <= Number(item.minStock);
+                    return `
+                      <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4">
+                          <div class="font-medium text-slate-900">${esc(item.name)}</div>
+                          <div class="text-xs text-slate-500 tabular">${[item.brand, item.model, item.color, item.serialNumber ? 'S/N ' + item.serialNumber : ''].filter(Boolean).map(esc).join(' · ') || '—'}</div>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-700">${esc(item.category)}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                          <span class="font-mono font-semibold tabular ${isLow ? 'text-rose-700' : 'text-slate-900'}">${item.quantity}</span>
+                          <span class="text-xs text-slate-400 tabular"> / min ${item.minStock}</span>
+                          ${isLow ? '<div class="text-[11px] font-semibold text-rose-600">LOW STOCK</div>' : ''}
+                        </td>
+                        <td class="py-3 px-4 text-right font-mono tabular">${fmtCurrency(item.price)}</td>
+                        <td class="py-3 px-4 text-right font-mono font-semibold tabular">${fmtCurrency((Number(item.price) || 0) * (Number(item.quantity) || 0))}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                          <button type="button" onclick="openInventoryModal('${esc(item.id)}')" class="p-1.5 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-md" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                          <button type="button" onclick="deleteInvItem('${esc(item.id)}')" class="p-1.5 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-md" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+
+        <!-- Part Usage Log -->
+        <div class="surface overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">Recent Part Usage Log</h2>
+            <span class="text-xs text-slate-500 tabular">${state.partUsage.length} entries</span>
+          </div>
+          ${state.partUsage.length === 0 ? `
+            <p class="p-6 text-xs text-slate-500 text-center">No part usage logged yet.</p>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                    <th class="py-2.5 px-4">Part</th>
+                    <th class="py-2.5 px-4 text-right">Qty</th>
+                    <th class="py-2.5 px-4">Taken By</th>
+                    <th class="py-2.5 px-4">Reason</th>
+                    <th class="py-2.5 px-4">Time</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.partUsage.slice(0, 25).map(u => `
+                    <tr>
+                      <td class="py-2.5 px-4 font-medium text-slate-900">${esc(u.partName || u.partId)}</td>
+                      <td class="py-2.5 px-4 text-right font-mono tabular ${u.reason === 'return' ? 'text-emerald-700' : 'text-slate-900'}">${u.reason === 'return' ? '+' : '-'}${u.quantity}</td>
+                      <td class="py-2.5 px-4 text-slate-600">${esc(u.takenBy)}</td>
+                      <td class="py-2.5 px-4 text-slate-600 capitalize">${esc(u.reason)}${u.repairId ? ' · ' + esc(u.repairId) : ''}</td>
+                      <td class="py-2.5 px-4 text-slate-500 tabular">${esc(fmtDateTime(u.timestamp))}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function exportInventoryCSV() {
+      const headers = ['ID', 'Name', 'Category', 'Brand', 'Model', 'Color', 'Serial', 'Quantity', 'Price', 'Min Stock', 'Status'];
+      const rows = state.inventory.map(i => [i.id, i.name, i.category, i.brand || '', i.model || '', i.color || '', i.serialNumber || '', i.quantity, i.price, i.minStock, i.quantity <= i.minStock ? 'LOW STOCK' : 'IN STOCK']);
+      downloadFile(`All_Cellular_Inventory_${todayDateStr()}.csv`, [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv');
+    }
+
+    /* ===================================================================== */
+    /* VIEW: Work Hours                                                      */
+    /* ===================================================================== */
+    function renderWorkHours() {
+      const totalHours = state.workHours.reduce((s, w) => s + (Number(w.hours) || 0), 0);
+      const now = new Date();
+      const monthHours = state.workHours.filter(w => {
+        const d = new Date((w.date || '') + 'T12:00:00');
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      }).reduce((s, w) => s + (Number(w.hours) || 0), 0);
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Work Hours Tracker</h1>
+            <p class="text-xs text-slate-500 mt-0.5 tabular">Total ${totalHours.toFixed(2)} hrs · This month ${monthHours.toFixed(2)} hrs · ${state.workHours.length} shifts</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportWorkHoursCSV()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">CSV</button>
+            <button type="button" onclick="openWorkHourModal()" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Log Shift</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="surface p-5">
+            <div class="text-xs font-medium text-slate-500">All-Time Hours</div>
+            <div class="text-2xl font-bold font-mono tabular text-slate-900 mt-1">${totalHours.toFixed(2)} hrs</div>
+          </div>
+          <div class="surface p-5">
+            <div class="text-xs font-medium text-slate-500">This Month</div>
+            <div class="text-2xl font-bold font-mono tabular text-amber-700 mt-1">${monthHours.toFixed(2)} hrs</div>
+          </div>
+          <div class="surface p-5">
+            <div class="text-xs font-medium text-slate-500">Recorded Shifts</div>
+            <div class="text-2xl font-bold font-mono tabular text-slate-900 mt-1">${state.workHours.length}</div>
+          </div>
+        </div>
+
+        <div class="surface overflow-hidden">
+          ${state.workHours.length === 0 ? `
+            <div class="p-12 text-center">
+              <p class="text-sm font-medium text-slate-900">No shifts logged yet</p>
+              <button type="button" onclick="openWorkHourModal()" class="btn-primary mt-4 px-4 py-2 rounded-lg text-xs font-semibold">Log First Shift</button>
+            </div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-4">Employee</th>
+                    <th class="py-3 px-4">Shift Time</th>
+                    <th class="py-3 px-4 text-right">Hours</th>
+                    <th class="py-3 px-4">Note</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.workHours.map(w => `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="py-3 px-4 tabular font-medium text-slate-900 whitespace-nowrap">${esc(fmtDateOnly(w.date))}</td>
+                      <td class="py-3 px-4 text-slate-800">${esc(w.employeeName || 'Staff')}</td>
+                      <td class="py-3 px-4 font-mono text-xs text-slate-600 tabular whitespace-nowrap">${w.startTime || w.endTime ? `${esc(w.startTime || '—')} – ${esc(w.endTime || '—')}` : 'Manual'}</td>
+                      <td class="py-3 px-4 text-right font-mono font-semibold text-slate-900 tabular">${Number(w.hours || 0).toFixed(2)}</td>
+                      <td class="py-3 px-4 text-xs text-slate-600">${esc(w.note || '—')}</td>
+                      <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button type="button" onclick="openWorkHourModal('${esc(w.id)}')" class="p-1.5 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-md"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="deleteShift('${esc(w.id)}')" class="p-1.5 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-md"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function exportWorkHoursCSV() {
+      const headers = ['Date', 'Employee', 'Start Time', 'End Time', 'Hours', 'Note'];
+      const rows = state.workHours.map(w => [w.date, w.employeeName || '', w.startTime || '', w.endTime || '', w.hours, w.note || '']);
+      downloadFile(`All_Cellular_Work_Hours_${todayDateStr()}.csv`, [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv');
+    }
+
+    /* ===================================================================== */
+    /* VIEW: Parts & Device Pricing Catalog                                  */
+    /* ===================================================================== */
+    function renderCatalog() {
+      const brandObj = DEVICE_BRANDS.find(b => b.brand === state.catalogBrand) || DEVICE_BRANDS[0];
+      if (!brandObj.models.includes(state.catalogModel)) state.catalogModel = brandObj.models[0];
+      const pricing = getMobileSentrixPricing(state.catalogModel, state.catalogPart, state.catalogBrand);
+      const profit = pricing.suggestedRetail - pricing.wholesaleCost;
+      const partTypes = [
+        ['screen', 'Screen Assembly'],
+        ['battery', 'Battery'],
+        ['port', 'Charging Port'],
+        ['backglass', 'Back Glass'],
+        ['camera', 'Rear Camera'],
+        ['housing', 'Housing Frame'],
+        ['board', 'Logic Board']
+      ];
+
+      return `
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Parts Pricing &amp; Device Catalog</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Quick wholesale estimate matrix for repairs, quotes, and inventory stocking.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="surface p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Device Brand</label>
+              <select onchange="state.catalogBrand=this.value;state.catalogModel='';render();" class="input-field w-full">
+                ${DEVICE_BRANDS.map(b => `<option value="${esc(b.brand)}" ${b.brand === state.catalogBrand ? 'selected' : ''}>${esc(b.brand)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Model</label>
+              <select onchange="state.catalogModel=this.value;render();" class="input-field w-full">
+                ${brandObj.models.map(m => `<option value="${esc(m)}" ${m === state.catalogModel ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Part Type</label>
+              <select onchange="state.catalogPart=this.value;render();" class="input-field w-full">
+                ${partTypes.map(([id, label]) => `<option value="${id}" ${id === state.catalogPart ? 'selected' : ''}>${label}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="surface p-6 lg:col-span-2 flex flex-col justify-between gap-6">
+            <div>
+              <div class="text-xs text-slate-500 font-mono">${esc(pricing.msSku)} · ${esc(state.catalogBrand)}</div>
+              <h2 class="text-xl font-bold text-slate-900 mt-1">${esc(state.catalogModel)} — ${esc(pricing.partName)}</h2>
+              <p class="text-xs text-slate-600 mt-1">Recommended grade: <strong>${esc(pricing.qualityGrade)}</strong></p>
+
+              <div class="grid grid-cols-3 gap-4 mt-6 pt-5 border-t border-slate-200">
+                <div>
+                  <div class="text-xs text-slate-500">Est. Wholesale Cost</div>
+                  <div class="text-2xl font-bold font-mono tabular text-slate-900 mt-1">${fmtCurrency(pricing.wholesaleCost)}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500">Suggested Repair Price</div>
+                  <div class="text-2xl font-bold font-mono tabular text-amber-700 mt-1">${fmtCurrency(pricing.suggestedRetail)}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500">Est. Gross Profit</div>
+                  <div class="text-2xl font-bold font-mono tabular text-emerald-700 mt-1">${fmtCurrency(profit)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-slate-200">
+              <button type="button" onclick="quickAddCatalogToPos()" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Start Repair in POS</button>
+              <button type="button" onclick="quickAddCatalogToInventory()" class="btn-secondary px-4 py-2 rounded-lg text-xs font-medium">Add Part to Inventory</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick All-Parts Comparison Table -->
+        <div class="surface overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200">
+            <h2 class="text-sm font-semibold text-slate-900">Full Part Matrix — ${esc(state.catalogModel)}</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <th class="py-2.5 px-4">Part</th>
+                  <th class="py-2.5 px-4">Quality Grade</th>
+                  <th class="py-2.5 px-4">SKU</th>
+                  <th class="py-2.5 px-4 text-right">Wholesale</th>
+                  <th class="py-2.5 px-4 text-right">Suggested Retail</th>
+                  <th class="py-2.5 px-4 text-right">Profit</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${partTypes.map(([id]) => {
+                  const p = getMobileSentrixPricing(state.catalogModel, id, state.catalogBrand);
+                  return `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="py-2.5 px-4 font-medium text-slate-900">${esc(p.partName)}</td>
+                      <td class="py-2.5 px-4 text-xs text-slate-600">${esc(p.qualityGrade)}</td>
+                      <td class="py-2.5 px-4 font-mono text-xs text-slate-500">${esc(p.msSku)}</td>
+                      <td class="py-2.5 px-4 text-right font-mono tabular">${fmtCurrency(p.wholesaleCost)}</td>
+                      <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900 tabular">${fmtCurrency(p.suggestedRetail)}</td>
+                      <td class="py-2.5 px-4 text-right font-mono text-emerald-700 tabular">${fmtCurrency(p.suggestedRetail - p.wholesaleCost)}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickAddCatalogToPos() {
+      const p = getMobileSentrixPricing(state.catalogModel, state.catalogPart, state.catalogBrand);
+      const catMap = { screen: 'Screen replacement', battery: 'Battery', backglass: 'Back glass' };
+      openPosModal(null, {
+        category: catMap[state.catalogPart] || 'Repair',
+        brand: state.catalogBrand,
+        model: state.catalogModel,
+        cost: p.wholesaleCost,
+        amount: p.suggestedRetail,
+        quality: p.qualityGrade
+      });
+    }
+
+    function quickAddCatalogToInventory() {
+      const p = getMobileSentrixPricing(state.catalogModel, state.catalogPart, state.catalogBrand);
+      openInventoryModal(null, {
+        name: `${state.catalogModel} ${p.partName}`,
+        category: state.catalogPart === 'screen' ? 'Screens' : state.catalogPart === 'battery' ? 'Batteries' : 'Parts',
+        brand: state.catalogBrand,
+        model: state.catalogModel,
+        serialNumber: p.msSku,
+        price: p.wholesaleCost,
+        quantity: 1,
+        minStock: 2
+      });
+    }
+
+    /* ===================================================================== */
+    /* VIEW: Settings, Scheduled Drive Backups & Audit Log                   */
+    /* ===================================================================== */
+    function renderSettings() {
+      const s = state.settings;
+      const b = state.backupConfig;
+
+      return `
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Settings &amp; Cloud Backups</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Store profile, tax rate, scheduled Google Drive snapshots, passcode security, and audit log.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Store Profile -->
+          <form onsubmit="submitSettingsForm(event)" class="surface p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-slate-900">Store Profile &amp; Tax Rate</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="sm:col-span-2">
+                <label class="block text-slate-600 font-medium mb-1">Store Name</label>
+                <input name="storeName" type="text" value="${esc(s.storeName)}" class="input-field w-full" required />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-slate-600 font-medium mb-1">Store Address</label>
+                <input name="storeAddress" type="text" value="${esc(s.storeAddress)}" class="input-field w-full" />
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Phone Number</label>
+                <input name="storePhone" type="text" value="${esc(s.storePhone)}" class="input-field w-full" />
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Store Email</label>
+                <input name="storeEmail" type="email" value="${esc(s.storeEmail)}" class="input-field w-full" />
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Default Sales Tax (%)</label>
+                <input name="taxRatePct" type="number" step="0.01" min="0" max="25" value="${(Number(s.taxRate) * 100).toFixed(2)}" class="input-field w-full font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Admin Display Name</label>
+                <input name="adminName" type="text" value="${esc(s.adminName)}" class="input-field w-full" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+              <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Save Settings</button>
+              <button type="button" onclick="repairSheets()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">Repair Sheet Tabs</button>
+            </div>
+          </form>
+
+          <!-- Scheduled Google Drive Backups -->
+          <div class="surface p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Scheduled Google Drive Backups</h2>
+              <span class="text-xs font-semibold ${state.triggersActive ? 'text-emerald-700' : 'text-slate-500'}">${state.triggersActive ? 'Trigger Active' : 'Manual Only'}</span>
+            </div>
+            <form onsubmit="submitBackupSchedule(event)" class="space-y-3 text-xs">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input name="enabled" type="checkbox" ${b.enabled ? 'checked' : ''} class="accent-amber-600 w-4 h-4" />
+                <span class="font-medium text-slate-800">Enable automatic time-driven Drive JSON backup</span>
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Schedule Cadence</label>
+                  <select name="interval" class="input-field w-full">
+                    <option value="hourly" ${b.interval === 'hourly' ? 'selected' : ''}>Every Hour</option>
+                    <option value="daily" ${b.interval === 'daily' || !b.interval ? 'selected' : ''}>Daily (2 AM)</option>
+                    <option value="weekly" ${b.interval === 'weekly' ? 'selected' : ''}>Weekly (Sunday 2 AM)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Drive Folder Name</label>
+                  <input name="folderName" type="text" value="${esc(b.folderName || 'All Cellular & Repair Backups')}" class="input-field w-full" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Save Schedule</button>
+                <button type="button" onclick="runManualDriveBackup()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">Backup Now</button>
+                <button type="button" onclick="downloadLocalBackupJson()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">Download JSON</button>
+                <label class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">
+                  Restore JSON
+                  <input type="file" accept=".json,application/json" onchange="handleRestoreFile(this)" class="hidden" />
+                </label>
+              </div>
+            </form>
+
+            ${b.lastBackupTime ? `
+              <div class="text-xs text-slate-600 pt-3 border-t border-slate-200 tabular">
+                Last backup: <strong>${esc(fmtDateTime(b.lastBackupTime))}</strong> (${esc(b.lastBackupSource || 'manual')})
+                ${b.lastBackupUrl ? ` · <a href="${esc(b.lastBackupUrl)}" target="_blank" class="underline text-amber-700">Open in Drive</a>` : ''}
+              </div>
+            ` : ''}
+
+            <div id="drive-backup-history" class="text-xs text-slate-500"></div>
+          </div>
+
+          <!-- Passcode Update -->
+          <form onsubmit="submitPasscodeChange(event)" class="surface p-5 space-y-3 text-xs">
+            <h2 class="text-sm font-semibold text-slate-900">Terminal Passcode Security</h2>
+            <p class="text-slate-500">Stored in Apps Script Properties (defaults: <span class="font-mono">Cellular01</span> / <span class="font-mono">123458</span>). Required for delete &amp; restore actions.</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-slate-600 font-medium mb-1">Current User ID</label><input name="curId" type="text" required class="input-field w-full" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Current Password</label><input name="curPass" type="password" required class="input-field w-full" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">New User ID</label><input name="newId" type="text" required minlength="3" class="input-field w-full" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">New Password</label><input name="newPass" type="password" required minlength="4" class="input-field w-full" /></div>
+            </div>
+            <button type="submit" class="btn-secondary px-4 py-2 rounded-lg text-xs font-semibold">Update Credentials</button>
+          </form>
+
+          <!-- Audit Log -->
+          <div class="surface overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Audit Log</h2>
+              <span class="text-xs text-slate-500 tabular">${state.auditLog.length} recent</span>
+            </div>
+            ${state.auditLog.length === 0 ? `<p class="p-6 text-xs text-slate-500 text-center">No edits, deletions, or restores logged yet.</p>` : `
+              <div class="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs">
+                ${state.auditLog.slice(0, 30).map(a => `
+                  <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <span class="font-semibold ${a.action === 'DELETE' ? 'text-rose-700' : a.action === 'RESTORE' ? 'text-amber-700' : 'text-slate-900'}">${esc(a.action)}</span>
+                      <span class="text-slate-600 ml-1">${esc(a.summary)}</span>
+                    </div>
+                    <span class="text-slate-400 tabular whitespace-nowrap">${esc(fmtDateTime(a.timestamp))}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadBackupHistory() {
+      const container = document.getElementById('drive-backup-history');
+      if (!container || !state.isGas) return;
+      try {
+        const list = await callServer('getDriveBackupHistory');
+        if (!list.length) return;
+        container.innerHTML = `
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="font-semibold text-slate-700">Recent Drive Snapshots</div>
+            ${list.slice(0, 5).map(f => `
+              <div class="flex items-center justify-between gap-2">
+                <a href="${esc(f.url)}" target="_blank" class="font-mono text-[11px] text-slate-700 hover:text-amber-700 underline truncate">${esc(f.name)}</a>
+                <span class="text-[11px] text-slate-400 tabular shrink-0">${esc(fmtDateOnly(f.createdAt))}</span>
+              </div>
+            `).join('')}
+          </div>`;
+      } catch (e) {}
+    }
+
+    async function submitSettingsForm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        storeName: String(fd.get('storeName') || '').trim(),
+        storeAddress: String(fd.get('storeAddress') || '').trim(),
+        storePhone: String(fd.get('storePhone') || '').trim(),
+        storeEmail: String(fd.get('storeEmail') || '').trim(),
+        taxRate: Math.max(0, (parseFloat(fd.get('taxRatePct')) || 0) / 100),
+        adminName: String(fd.get('adminName') || 'Admin').trim()
+      };
+      try {
+        state.settings = await callServer('saveSettings', payload);
+        toast('Settings saved to Google Sheets');
+        render();
+      } catch (err) {
+        toast('Failed to save settings: ' + err.message, 'error');
+      }
+    }
+
+    async function repairSheets() {
+      try {
+        await callServer('setupAndRepairSheets');
+        toast('Sheet tabs verified and formatted');
+      } catch (err) {
+        toast('Repair failed: ' + err.message, 'error');
+      }
+    }
+
+    async function submitBackupSchedule(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const cfg = {
+        enabled: fd.get('enabled') === 'on',
+        interval: String(fd.get('interval') || 'daily'),
+        folderName: String(fd.get('folderName') || 'All Cellular & Repair Backups').trim()
+      };
+      try {
+        const res = await callServer('configureBackupTrigger', cfg);
+        state.backupConfig = res.backupConfig;
+        state.triggersActive = Boolean(res.triggersActive);
+        toast(cfg.enabled ? `Scheduled ${cfg.interval} Drive backup enabled` : 'Scheduled backup paused');
+        render();
+        loadBackupHistory();
+      } catch (err) {
+        toast('Schedule update failed: ' + err.message, 'error');
+      }
+    }
+
+    async function runManualDriveBackup() {
+      try {
+        toast('Creating Drive JSON backup...');
+        const res = await callServer('createDriveBackup', 'manual');
+        if (res.backupConfig) state.backupConfig = res.backupConfig;
+        toast(`Backup saved: ${res.fileName}`);
+        render();
+        loadBackupHistory();
+      } catch (err) {
+        toast('Backup failed: ' + err.message, 'error');
+      }
+    }
+
+    function downloadLocalBackupJson() {
+      const payload = {
+        app: state.settings.storeName,
+        exportedAt: new Date().toISOString(),
+        data: {
+          transactions: state.transactions,
+          inventory: state.inventory,
+          workHours: state.workHours,
+          partUsage: state.partUsage,
+          categories: state.categories,
+          settings: state.settings
+        }
+      };
+      downloadFile(`All_Cellular_Backup_${todayDateStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    }
+
+    function handleRestoreFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const jsonText = String(reader.result || '');
+        openPasscodeModal('Restore Backup', 'Verify credentials to overwrite Sheet data with this backup.', async (userId, passcode) => {
+          const data = await callServer('restoreFromBackupJson', jsonText, userId, passcode);
+          state.transactions = data.transactions || [];
+          state.inventory = data.inventory || [];
+          state.workHours = data.workHours || [];
+          state.auditLog = data.auditLog || [];
+          toast('Backup restored successfully');
+          render();
+        });
+      };
+      reader.readAsText(file);
+      input.value = '';
+    }
+
+    async function submitPasscodeChange(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await callServer('updatePasscode', fd.get('curId'), fd.get('curPass'), fd.get('newId'), fd.get('newPass'));
+        toast('Terminal passcode updated');
+        e.target.reset();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    /* ===================================================================== */
+    /* MODAL INFRASTRUCTURE                                                  */
+    /* ===================================================================== */
+    function openModal(html) {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+          ${html}
+        </div>`;
+      refreshIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    /* ===================================================================== */
+    /* PASSCODE MODAL                                                        */
+    /* ===================================================================== */
+    let passcodeCallback = null;
+
+    function handleLockToggle() {
+      if (state.isUnlocked) {
+        state.isUnlocked = false;
+        sessionStorage.removeItem('pos_unlocked');
+        toast('Terminal locked');
+        render();
+      } else {
+        openPasscodeModal('Unlock Terminal', 'Enter User ID & Password to unlock', async () => {
+          state.isUnlocked = true;
+          sessionStorage.setItem('pos_unlocked', 'true');
+          toast('Terminal unlocked');
+          render();
+        });
+      }
+    }
+
+    function openPasscodeModal(title, description, onVerified) {
+      passcodeCallback = onVerified;
+      const savedId = localStorage.getItem('remembered_user_id') || '';
+      openModal(`
+        <div id="passcode-card" class="surface w-full max-w-sm p-6 shadow-2xl fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">${esc(title)}</h3>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">${esc(description)}</p>
+          <form onsubmit="submitPasscodeModal(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">User ID</label>
+              <input name="userId" type="text" value="${esc(savedId)}" placeholder="Cellular01" required class="input-field w-full" />
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Password</label>
+              <input name="passcode" type="password" placeholder="Enter password" required class="input-field w-full" />
+            </div>
+            <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+              <input name="remember" type="checkbox" checked class="accent-amber-600" />
+              <span>Remember User ID</span>
+            </label>
+            <div id="passcode-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-medium"></div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-lg font-medium">Cancel</button>
+              <button id="passcode-submit" type="submit" class="btn-primary px-4 py-2 rounded-lg font-semibold">Confirm</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function submitPasscodeModal(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const userId = String(fd.get('userId') || '').trim();
+      const passcode = String(fd.get('passcode') || '');
+      const errEl = document.getElementById('passcode-error');
+      const btn = document.getElementById('passcode-submit');
+      btn.disabled = true;
+
+      try {
+        const check = await callServer('verifyPasscode', userId, passcode);
+        if (!check.ok) {
+          errEl.textContent = check.message || 'Invalid User ID or Password';
+          errEl.classList.remove('hidden');
+          document.getElementById('passcode-card').classList.add('animate-shake');
+          setTimeout(() => {
+            const c = document.getElementById('passcode-card');
+            if (c) c.classList.remove('animate-shake');
+          }, 500);
+          btn.disabled = false;
+          return;
+        }
+        if (fd.get('remember') === 'on') localStorage.setItem('remembered_user_id', userId);
+        const cb = passcodeCallback;
+        passcodeCallback = null;
+        closeModal();
+        if (cb) await cb(userId, passcode);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+      }
+    }
+
+    function confirmDeleteTransaction(id) {
+      openPasscodeModal('Delete Transaction', 'Enter User ID & Password to permanently delete this entry. It will be logged in Audit Log.', async (userId, passcode) => {
+        await callServer('deleteTransaction', id, userId, passcode);
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        toast('Transaction deleted and audited');
+        render();
+      });
+    }
+
+    /* ===================================================================== */
+    /* MULTI-STEP POS MODAL (Basics -> Products -> Customer -> Payment)      */
+    /* ===================================================================== */
+    let posDraft = null;
+    let posStep = 'Basics';
+
+    function openPosModal(editId = null, prefillItem = null) {
+      posStep = 'Basics';
+      const existing = editId ? state.transactions.find(t => t.id === editId) : null;
+      if (existing) {
+        posDraft = JSON.parse(JSON.stringify(existing));
+        posDraft.date = toDatetimeLocal(posDraft.date);
+        posDraft.customer = posDraft.customer || { name: '', phone: '', email: '', warranty: '', idType: '', idNumber: '' };
+        posDraft.items = Array.isArray(posDraft.items) ? posDraft.items : [];
+        posDraft.repairChecklist = Array.isArray(posDraft.repairChecklist) && posDraft.repairChecklist.length
+          ? posDraft.repairChecklist
+          : JSON.parse(JSON.stringify(STANDARD_REPAIR_CHECKLIST));
+        posDraft.isSplit = Boolean(posDraft.paymentSplit);
+        posDraft.splitCash = posDraft.paymentSplit?.cash || 0;
+        posDraft.splitCard = posDraft.paymentSplit?.card || 0;
+        posDraft.splitZelle = posDraft.paymentSplit?.zelle || 0;
+        posDraft.applyTax = Number(posDraft.tax) > 0;
+      } else {
+        posDraft = {
+          id: '',
+          type: 'income',
+          date: toDatetimeLocal(),
+          workStatus: 'Paid',
+          note: '',
+          items: prefillItem ? [{ id: 'it_' + Date.now(), quantity: 1, ...prefillItem }] : [],
+          customer: { name: '', phone: '', email: '', warranty: '', idType: '', idNumber: '' },
+          repairChecklist: JSON.parse(JSON.stringify(STANDARD_REPAIR_CHECKLIST)),
+          discount: 0,
+          advance: 0,
+          applyTax: false,
+          paymentMethod: 'CASH',
+          isSplit: false,
+          splitCash: 0,
+          splitCard: 0,
+          splitZelle: 0,
+          cashReceived: ''
+        };
+        if (prefillItem) posStep = 'Items';
+      }
+      renderPosModal();
+    }
+
+    function computePosTotals() {
+      const subTotal = posDraft.items.reduce((s, i) => s + ((Number(i.amount) || 0) * (Number(i.quantity) || 1)), 0);
+      const totalCost = posDraft.items.reduce((s, i) => s + ((Number(i.cost) || 0) * (Number(i.quantity) || 1)), 0);
+      const discount = Math.max(0, Number(posDraft.discount) || 0);
+      const taxable = Math.max(0, subTotal - discount);
+      const tax = posDraft.applyTax ? taxable * (Number(state.settings.taxRate) || 0) : 0;
+      const grandTotal = taxable + tax;
+      const advance = Math.max(0, Number(posDraft.advance) || 0);
+      const due = Math.max(0, grandTotal - advance);
+      const profit = taxable - totalCost;
+      const cashRec = Number(posDraft.cashReceived) || 0;
+      const changeDue = cashRec > grandTotal ? cashRec - grandTotal : 0;
+      return { subTotal, totalCost, discount, tax, grandTotal, advance, due, profit, changeDue };
+    }
+
+    function renderPosModal() {
+      const steps = ['Basics', 'Items', 'Customer', 'Payment'];
+      const totals = computePosTotals();
+      const brandModels = (DEVICE_BRANDS.find(b => b.brand === (window._posBrand || 'iPhone')) || DEVICE_BRANDS[0]).models;
+
+      let body = '';
+      if (posStep === 'Basics') {
+        body = `
+          <div class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Transaction Type</label>
+                <select onchange="posDraft.type=this.value" class="input-field w-full">
+                  <option value="income" ${posDraft.type === 'income' ? 'selected' : ''}>Income (Sale / Repair)</option>
+                  <option value="expense" ${posDraft.type === 'expense' ? 'selected' : ''}>Expense / Purchase</option>
+                  <option value="refund" ${posDraft.type === 'refund' ? 'selected' : ''}>Refund</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Date &amp; Time</label>
+                <input type="datetime-local" value="${esc(posDraft.date)}" onchange="posDraft.date=this.value" class="input-field w-full font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Work Status</label>
+                <select onchange="posDraft.workStatus=this.value" class="input-field w-full">
+                  ${WORK_STATUSES.map(s => `<option value="${esc(s)}" ${posDraft.workStatus === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Internal Note / Issue Description</label>
+              <textarea rows="2" onchange="posDraft.note=this.value" oninput="posDraft.note=this.value" placeholder="e.g. Cracked screen, battery swap, customer notes..." class="input-field w-full">${esc(posDraft.note)}</textarea>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-200">
+              <div class="font-semibold text-slate-800">Multi-Point Repair Diagnostic Checklist</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                ${posDraft.repairChecklist.map((chk, i) => `
+                  <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+                    <input type="checkbox" ${chk.checked ? 'checked' : ''} onchange="posDraft.repairChecklist[${i}].checked=this.checked" class="accent-amber-600" />
+                    <span class="truncate">${esc(chk.label)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+      } else if (posStep === 'Items') {
+        body = `
+          <div class="space-y-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="font-semibold text-slate-800">Add Product / Service</div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-slate-600 font-medium mb-1">Category</label>
+                  <select id="pi-cat" onchange="toggleCustomCatField()" class="input-field w-full">
+                    ${state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+                  </select>
+                </div>
+                <div id="pi-custom-wrap" class="hidden sm:col-span-2">
+                  <label class="block text-slate-600 font-medium mb-1">Custom Item Name</label>
+                  <input id="pi-custom-name" type="text" placeholder="Enter custom item name" class="input-field w-full" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Qty</label>
+                  <input id="pi-qty" type="number" min="1" value="1" class="input-field w-full font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Sale Price ($)</label>
+                  <input id="pi-amount" type="number" step="0.01" min="0" placeholder="0.00" class="input-field w-full font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Wholesale Cost ($)</label>
+                  <input id="pi-cost" type="number" step="0.01" min="0" placeholder="0.00" class="input-field w-full font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Brand</label>
+                  <select id="pi-brand" onchange="window._posBrand=this.value;refreshPosModelList();" class="input-field w-full">
+                    ${DEVICE_BRANDS.map(b => `<option value="${esc(b.brand)}" ${b.brand === (window._posBrand || 'iPhone') ? 'selected' : ''}>${esc(b.brand)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Model</label>
+                  <input id="pi-model" list="pos-models" placeholder="e.g. iPhone 15 Pro" class="input-field w-full" />
+                  <datalist id="pos-models">${brandModels.map(m => `<option value="${esc(m)}">`).join('')}</datalist>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Quality</label>
+                  <select id="pi-quality" class="input-field w-full">
+                    <option value="">—</option>
+                    ${QUALITY_OPTIONS.map(q => `<option value="${q}">${q}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">IMEI / Serial</label>
+                  <input id="pi-imei" type="text" placeholder="Optional" class="input-field w-full font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Storage / Color</label>
+                  <input id="pi-color" type="text" placeholder="e.g. 256GB / Black" class="input-field w-full" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Carrier</label>
+                  <select id="pi-carrier" class="input-field w-full">
+                    <option value="">—</option>
+                    ${CARRIERS.map(c => `<option value="${c}">${c}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <button type="button" onclick="addPosLineItem()" class="btn-primary w-full py-2 rounded-lg font-semibold">Add Item</button>
+                </div>
+              </div>
+            </div>
+
+            ${posDraft.items.length === 0 ? `<p class="text-center text-slate-500 py-4">Add at least one product or service above.</p>` : `
+              <div class="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+                ${posDraft.items.map((item, i) => `
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-white">
+                    <div>
+                      <div class="font-semibold text-slate-900">${esc(item.category)} × ${item.quantity}</div>
+                      <div class="text-slate-500 tabular">${[item.brand, item.model, item.quality, item.color, item.imei ? 'IMEI ' + item.imei : ''].filter(Boolean).map(esc).join(' · ') || 'Standard'} · Cost ${fmtCurrency(item.cost || 0)}</div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="font-mono font-semibold text-slate-900 tabular">${fmtCurrency(item.amount * item.quantity)}</span>
+                      <button type="button" onclick="posDraft.items.splice(${i},1);renderPosModal();" class="text-rose-600 hover:bg-rose-50 p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-end gap-4 text-xs font-mono tabular text-slate-700">
+                <span>Cost: ${fmtCurrency(totals.totalCost)}</span>
+                <span>Subtotal: <strong>${fmtCurrency(totals.subTotal)}</strong></span>
+                <span class="text-emerald-700">Profit: <strong>${fmtCurrency(totals.profit)}</strong></span>
+              </div>
+            `}
+          </div>`;
+      } else if (posStep === 'Customer') {
+        const c = posDraft.customer;
+        body = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div><label class="block text-slate-600 font-medium mb-1">Customer Name</label><input type="text" value="${esc(c.name)}" oninput="posDraft.customer.name=this.value" placeholder="Walk-In Customer" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Phone Number</label><input type="tel" value="${esc(c.phone)}" oninput="posDraft.customer.phone=this.value" placeholder="(623) 000-0000" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Email (for Gmail receipt)</label><input type="email" value="${esc(c.email)}" oninput="posDraft.customer.email=this.value" placeholder="customer@example.com" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Warranty Period</label><input type="text" value="${esc(c.warranty)}" oninput="posDraft.customer.warranty=this.value" placeholder="e.g. 30 Days" class="input-field w-full" /></div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">ID Type (optional)</label>
+              <select onchange="posDraft.customer.idType=this.value" class="input-field w-full">
+                <option value="">None</option>
+                ${ID_TYPES.map(t => `<option value="${t}" ${c.idType === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-slate-600 font-medium mb-1">ID Number (optional)</label><input type="text" value="${esc(c.idNumber)}" oninput="posDraft.customer.idNumber=this.value" class="input-field w-full font-mono" /></div>
+          </div>`;
+      } else if (posStep === 'Payment') {
+        body = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="space-y-3">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Payment Method</label>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${['CASH', 'CARD', 'ZELLE', 'SPLIT'].map(m => `
+                    <button type="button" onclick="setPosPayMethod('${m}')" class="py-2 rounded-lg font-semibold border transition-colors ${((m === 'SPLIT' && posDraft.isSplit) || (!posDraft.isSplit && posDraft.paymentMethod === m)) ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${m}</button>
+                  `).join('')}
+                </div>
+              </div>
+              ${posDraft.isSplit ? `
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="block text-slate-600 mb-1">Cash ($)</label><input type="number" step="0.01" value="${posDraft.splitCash}" oninput="posDraft.splitCash=parseFloat(this.value)||0" class="input-field w-full font-mono" /></div>
+                  <div><label class="block text-slate-600 mb-1">Card ($)</label><input type="number" step="0.01" value="${posDraft.splitCard}" oninput="posDraft.splitCard=parseFloat(this.value)||0" class="input-field w-full font-mono" /></div>
+                  <div><label class="block text-slate-600 mb-1">Zelle ($)</label><input type="number" step="0.01" value="${posDraft.splitZelle}" oninput="posDraft.splitZelle=parseFloat(this.value)||0" class="input-field w-full font-mono" /></div>
+                </div>
+              ` : ''}
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="block text-slate-600 font-medium mb-1">Discount ($)</label><input type="number" step="0.01" min="0" value="${posDraft.discount}" oninput="posDraft.discount=parseFloat(this.value)||0;updatePosSummary();" class="input-field w-full font-mono" /></div>
+                <div><label class="block text-slate-600 font-medium mb-1">Advance Paid ($)</label><input type="number" step="0.01" min="0" value="${posDraft.advance}" oninput="posDraft.advance=parseFloat(this.value)||0;updatePosSummary();" class="input-field w-full font-mono" /></div>
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" ${posDraft.applyTax ? 'checked' : ''} onchange="posDraft.applyTax=this.checked;updatePosSummary();" class="accent-amber-600" />
+                <span>Apply sales tax (${(Number(state.settings.taxRate) * 100).toFixed(2)}%)</span>
+              </label>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Cash Tendered ($) — Change Calculator</label>
+                <input type="number" step="0.01" min="0" value="${esc(posDraft.cashReceived)}" oninput="posDraft.cashReceived=this.value;updatePosSummary();" placeholder="Optional" class="input-field w-full font-mono" />
+              </div>
+            </div>
+
+            <div id="pos-summary-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 font-mono tabular">
+              ${renderPosSummaryInner(totals)}
+            </div>
+          </div>`;
+      }
+
+      openModal(`
+        <div class="surface w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl fade-in overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">${posDraft.id ? 'Edit Transaction' : 'New POS Transaction'}</h2>
+              <p class="text-xs text-slate-500">Step ${steps.indexOf(posStep) + 1} of 4 · ${posStep}</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="px-5 py-2.5 border-b border-slate-100 flex items-center gap-2 overflow-x-auto shrink-0 bg-slate-50/70">
+            ${steps.map(st => `
+              <button type="button" onclick="posStep='${st}';renderPosModal();" class="px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${posStep === st ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-200/70'}">${st}</button>
+            `).join('')}
+          </div>
+
+          <div class="p-5 overflow-y-auto flex-1">${body}</div>
+
+          <div class="px-5 py-3.5 border-t border-slate-200 flex items-center justify-between shrink-0 bg-white">
+            <button type="button" onclick="stepPos(-1)" ${posStep === 'Basics' ? 'disabled' : ''} class="btn-secondary px-4 py-2 rounded-lg text-xs font-medium">Back</button>
+            <div class="text-xs font-mono tabular text-slate-700">Total: <strong>${fmtCurrency(totals.grandTotal)}</strong></div>
+            ${posStep === 'Payment' ? `
+              <button id="pos-save-btn" type="button" onclick="submitPosTransaction()" class="btn-primary px-5 py-2 rounded-lg text-xs font-semibold">${posDraft.id ? 'Save Changes' : 'Save Transaction'}</button>
+            ` : `
+              <button type="button" onclick="stepPos(1)" class="btn-primary px-5 py-2 rounded-lg text-xs font-semibold">Next Step</button>
+            `}
+          </div>
+        </div>
+      `);
+    }
+
+    function renderPosSummaryInner(t) {
+      return `
+        <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>${fmtCurrency(t.subTotal)}</span></div>
+        <div class="flex justify-between text-rose-600"><span>Discount</span><span>-${fmtCurrency(t.discount)}</span></div>
+        <div class="flex justify-between text-slate-600"><span>Tax</span><span>+${fmtCurrency(t.tax)}</span></div>
+        <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200"><span>Grand Total</span><span>${fmtCurrency(t.grandTotal)}</span></div>
+        <div class="flex justify-between text-emerald-700"><span>Advance Paid</span><span>-${fmtCurrency(t.advance)}</span></div>
+        <div class="flex justify-between font-bold ${t.due > 0 ? 'text-rose-700' : 'text-emerald-700'}"><span>Balance Due</span><span>${fmtCurrency(t.due)}</span></div>
+        <div class="flex justify-between text-slate-500 pt-2 border-t border-slate-200"><span>Change Due</span><span>${fmtCurrency(t.changeDue)}</span></div>
+        <div class="flex justify-between text-emerald-700"><span>Est. Profit</span><span>${fmtCurrency(t.profit)}</span></div>`;
+    }
+
+    function updatePosSummary() {
+      const box = document.getElementById('pos-summary-box');
+      if (box) box.innerHTML = renderPosSummaryInner(computePosTotals());
+    }
+
+    function setPosPayMethod(m) {
+      if (m === 'SPLIT') {
+        posDraft.isSplit = true;
+      } else {
+        posDraft.isSplit = false;
+        posDraft.paymentMethod = m;
+      }
+      renderPosModal();
+    }
+
+    function toggleCustomCatField() {
+      const sel = document.getElementById('pi-cat');
+      const wrap = document.getElementById('pi-custom-wrap');
+      if (sel && wrap) wrap.classList.toggle('hidden', sel.value !== 'Custom Name');
+    }
+
+    function refreshPosModelList() {
+      const dl = document.getElementById('pos-models');
+      if (!dl) return;
+      const obj = DEVICE_BRANDS.find(b => b.brand === window._posBrand) || DEVICE_BRANDS[0];
+      dl.innerHTML = obj.models.map(m => `<option value="${esc(m)}">`).join('');
+    }
+
+    function addPosLineItem() {
+      const catEl = document.getElementById('pi-cat');
+      const customName = (document.getElementById('pi-custom-name')?.value || '').trim();
+      const category = (catEl.value === 'Custom Name' && customName) ? customName : catEl.value;
+      const quantity = Math.max(1, parseInt(document.getElementById('pi-qty').value, 10) || 1);
+      const amount = parseFloat(document.getElementById('pi-amount').value);
+      const cost = parseFloat(document.getElementById('pi-cost').value) || 0;
+      if (isNaN(amount) || amount < 0) {
+        toast('Please enter a valid sale price for this item.', 'warning');
+        return;
+      }
+      posDraft.items.push({
+        id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        category,
+        quantity,
+        amount,
+        cost,
+        brand: document.getElementById('pi-brand')?.value || '',
+        model: (document.getElementById('pi-model')?.value || '').trim(),
+        quality: document.getElementById('pi-quality')?.value || '',
+        imei: (document.getElementById('pi-imei')?.value || '').trim(),
+        color: (document.getElementById('pi-color')?.value || '').trim(),
+        carrier: document.getElementById('pi-carrier')?.value || ''
+      });
+      renderPosModal();
+    }
+
+    function stepPos(dir) {
+      const steps = ['Basics', 'Items', 'Customer', 'Payment'];
+      const idx = steps.indexOf(posStep) + dir;
+      if (idx >= 0 && idx < steps.length) {
+        posStep = steps[idx];
+        renderPosModal();
+      }
+    }
+
+    async function submitPosTransaction() {
+      if (posDraft.items.length === 0) {
+        toast('Add at least one product or service item before saving.', 'warning');
+        posStep = 'Items';
+        renderPosModal();
+        return;
+      }
+      const btn = document.getElementById('pos-save-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const totals = computePosTotals();
+      const payload = {
+        id: posDraft.id || '',
+        type: posDraft.type,
+        date: posDraft.date,
+        workStatus: posDraft.workStatus,
+        note: posDraft.note,
+        category: posDraft.items[0].category,
+        items: posDraft.items,
+        customer: posDraft.customer,
+        repairChecklist: posDraft.repairChecklist,
+        subTotal: totals.subTotal,
+        discount: totals.discount,
+        tax: totals.tax,
+        amount: totals.grandTotal,
+        advance: totals.advance,
+        due: totals.due,
+        totalCost: totals.totalCost,
+        profit: totals.profit,
+        paymentMethod: posDraft.isSplit ? 'CASH' : posDraft.paymentMethod,
+        paymentSplit: posDraft.isSplit ? { cash: posDraft.splitCash, card: posDraft.splitCard, zelle: posDraft.splitZelle } : undefined,
+        cashReceived: Number(posDraft.cashReceived) || 0,
+        changeDue: totals.changeDue,
+        createdAt: posDraft.createdAt || undefined
+      };
+
+      try {
+        const saved = await callServer('saveTransaction', payload);
+        const idx = state.transactions.findIndex(t => t.id === saved.id);
+        if (idx >= 0) state.transactions[idx] = saved;
+        else state.transactions.unshift(saved);
+        closeModal();
+        toast(payload.id ? 'Transaction updated' : 'Transaction saved to Google Sheets');
+        render();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = payload.id ? 'Save Changes' : 'Save Transaction';
+        toast('Failed to save: ' + err.message, 'error');
+      }
+    }
+
+    /* ===================================================================== */
+    /* INVENTORY & PART USAGE MODALS                                         */
+    /* ===================================================================== */
+    function openInventoryModal(editId = null, prefill = null) {
+      const item = editId
+        ? state.inventory.find(i => i.id === editId)
+        : (prefill || { id: '', name: '', category: 'Screens', brand: '', model: '', color: '', serialNumber: '', quantity: 1, price: 0, minStock: 2 });
+
+      openModal(`
+        <div class="surface w-full max-w-lg p-6 shadow-2xl fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">${item.id ? 'Edit Inventory Item' : 'Add Inventory Item'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="submitInventoryForm(event)" class="grid grid-cols-2 gap-3 text-xs">
+            <input type="hidden" name="id" value="${esc(item.id)}" />
+            <div class="col-span-2"><label class="block text-slate-600 font-medium mb-1">Item / Part Name</label><input name="name" type="text" required value="${esc(item.name)}" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Category</label><input name="category" type="text" required value="${esc(item.category)}" list="inv-cats" class="input-field w-full" /><datalist id="inv-cats"><option value="Screens"><option value="Batteries"><option value="Charging Ports"><option value="Back Glass"><option value="Accessories"><option value="Drinks"><option value="Snacks"></datalist></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Serial / SKU</label><input name="serialNumber" type="text" value="${esc(item.serialNumber || '')}" class="input-field w-full font-mono" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Brand</label><input name="brand" type="text" value="${esc(item.brand || '')}" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Model</label><input name="model" type="text" value="${esc(item.model || '')}" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Quantity</label><input name="quantity" type="number" min="0" required value="${item.quantity}" class="input-field w-full font-mono" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Min Stock Alert</label><input name="minStock" type="number" min="0" required value="${item.minStock}" class="input-field w-full font-mono" /></div>
+            <div class="col-span-2"><label class="block text-slate-600 font-medium mb-1">Unit Cost / Price ($)</label><input name="price" type="number" step="0.01" min="0" required value="${item.price}" class="input-field w-full font-mono" /></div>
+            <div class="col-span-2 flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-lg font-medium">Cancel</button>
+              <button type="submit" class="btn-primary px-4 py-2 rounded-lg font-semibold">Save Item</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function submitInventoryForm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const item = {
+        id: String(fd.get('id') || ''),
+        name: String(fd.get('name') || '').trim(),
+        category: String(fd.get('category') || '').trim(),
+        serialNumber: String(fd.get('serialNumber') || '').trim(),
+        brand: String(fd.get('brand') || '').trim(),
+        model: String(fd.get('model') || '').trim(),
+        quantity: parseInt(fd.get('quantity'), 10) || 0,
+        minStock: parseInt(fd.get('minStock'), 10) || 0,
+        price: parseFloat(fd.get('price')) || 0
+      };
+      try {
+        const saved = await callServer('saveInventoryItem', item);
+        const i = state.inventory.findIndex(x => x.id === saved.id);
+        if (i >= 0) state.inventory[i] = saved;
+        else state.inventory.unshift(saved);
+        closeModal();
+        toast('Inventory item saved');
+        render();
+      } catch (err) {
+        toast('Failed to save item: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteInvItem(id) {
+      try {
+        await callServer('deleteInventoryItem', id);
+        state.inventory = state.inventory.filter(i => i.id !== id);
+        toast('Item removed from inventory');
+        render();
+      } catch (err) {
+        toast('Delete failed: ' + err.message, 'error');
+      }
+    }
+
+    function openPartUsageModal() {
+      if (state.inventory.length === 0) {
+        toast('Add inventory items first before logging part usage.', 'warning');
+        return;
+      }
+      openModal(`
+        <div class="surface w-full max-w-md p-6 shadow-2xl fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Log Part Usage</h3>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="submitPartUsage(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Part</label>
+              <select name="partId" required class="input-field w-full">
+                ${state.inventory.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (Stock: ${i.quantity})</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-slate-600 font-medium mb-1">Quantity</label><input name="quantity" type="number" min="1" value="1" required class="input-field w-full font-mono" /></div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Reason</label>
+                <select name="reason" class="input-field w-full">
+                  <option value="repair">Repair (Deduct)</option>
+                  <option value="sale">Direct Sale (Deduct)</option>
+                  <option value="internal">Internal (Deduct)</option>
+                  <option value="return">Return / Restock (Add)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-slate-600 font-medium mb-1">Taken By</label><input name="takenBy" type="text" value="${esc(state.settings.adminName)}" required class="input-field w-full" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Repair Ref ID</label><input name="repairId" type="text" placeholder="Optional" class="input-field w-full font-mono" /></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-lg font-medium">Cancel</button>
+              <button type="submit" class="btn-primary px-4 py-2 rounded-lg font-semibold">Record Usage</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function submitPartUsage(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const usage = {
+        partId: String(fd.get('partId')),
+        quantity: parseInt(fd.get('quantity'), 10) || 1,
+        reason: String(fd.get('reason')),
+        takenBy: String(fd.get('takenBy') || '').trim(),
+        repairId: String(fd.get('repairId') || '').trim()
+      };
+      try {
+        const res = await callServer('recordPartUsage', usage);
+        state.partUsage.unshift(res.usage);
+        const i = state.inventory.findIndex(x => x.id === res.updatedItem.id);
+        if (i >= 0) state.inventory[i] = res.updatedItem;
+        closeModal();
+        toast('Part usage recorded and stock updated');
+        render();
+      } catch (err) {
+        toast('Failed: ' + err.message, 'error');
+      }
+    }
+
+    /* ===================================================================== */
+    /* WORK HOURS MODAL                                                      */
+    /* ===================================================================== */
+    function openWorkHourModal(editId = null) {
+      const w = editId
+        ? state.workHours.find(x => x.id === editId)
+        : { id: '', date: todayDateStr(), employeeName: state.settings.adminName, startTime: '09:00', endTime: '17:00', hours: 8, note: '' };
+
+      openModal(`
+        <div class="surface w-full max-w-md p-6 shadow-2xl fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">${w.id ? 'Edit Shift' : 'Log Work Shift'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="submitWorkHourForm(event)" class="space-y-3 text-xs">
+            <input type="hidden" name="id" value="${esc(w.id)}" />
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-slate-600 font-medium mb-1">Date</label><input name="date" type="date" required value="${esc(w.date)}" class="input-field w-full" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Employee</label><input name="employeeName" type="text" required value="${esc(w.employeeName || '')}" class="input-field w-full" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="block text-slate-600 font-medium mb-1">Start</label><input id="wh-start" name="startTime" type="time" value="${esc(w.startTime || '')}" onchange="calcShiftHours()" class="input-field w-full font-mono" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">End</label><input id="wh-end" name="endTime" type="time" value="${esc(w.endTime || '')}" onchange="calcShiftHours()" class="input-field w-full font-mono" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Hours</label><input id="wh-hours" name="hours" type="number" step="0.25" min="0" required value="${w.hours}" class="input-field w-full font-mono" /></div>
+            </div>
+            <div><label class="block text-slate-600 font-medium mb-1">Notes</label><input name="note" type="text" value="${esc(w.note || '')}" placeholder="Optional" class="input-field w-full" /></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-lg font-medium">Cancel</button>
+              <button type="submit" class="btn-primary px-4 py-2 rounded-lg font-semibold">Save Shift</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function calcShiftHours() {
+      const s = document.getElementById('wh-start')?.value;
+      const e = document.getElementById('wh-end')?.value;
+      const hEl = document.getElementById('wh-hours');
+      if (!s || !e || !hEl) return;
+      const [sh, sm] = s.split(':').map(Number);
+      const [eh, em] = e.split(':').map(Number);
+      let diff = (eh * 60 + em) - (sh * 60 + sm);
+      if (diff < 0) diff += 1440;
+      hEl.value = (diff / 60).toFixed(2);
+    }
+
+    async function submitWorkHourForm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const wh = {
+        id: String(fd.get('id') || ''),
+        date: String(fd.get('date')),
+        employeeName: String(fd.get('employeeName') || '').trim(),
+        startTime: String(fd.get('startTime') || ''),
+        endTime: String(fd.get('endTime') || ''),
+        hours: parseFloat(fd.get('hours')) || 0,
+        note: String(fd.get('note') || '').trim()
+      };
+      try {
+        const saved = await callServer('saveWorkHour', wh);
+        const i = state.workHours.findIndex(x => x.id === saved.id);
+        if (i >= 0) state.workHours[i] = saved;
+        else state.workHours.unshift(saved);
+        closeModal();
+        toast('Shift saved');
+        render();
+      } catch (err) {
+        toast('Failed: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteShift(id) {
+      try {
+        await callServer('deleteWorkHour', id);
+        state.workHours = state.workHours.filter(w => w.id !== id);
+        toast('Shift deleted');
+        render();
+      } catch (err) {
+        toast('Delete failed: ' + err.message, 'error');
+      }
+    }
+
+    /* ===================================================================== */
+    /* PURCHASE ORDER REORDER DRAFT MODAL                                    */
+    /* ===================================================================== */
+    let poDraftItems = [];
+
+    function openPoDraftModal() {
+      const low = getLowStockItems();
+      if (!low.length) return;
+      poDraftItems = low.map(item => ({
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        currentQty: Number(item.quantity) || 0,
+        minStock: Number(item.minStock) || 0,
+        reorderQty: Math.max(1, (Number(item.minStock) || 1) * 2 - (Number(item.quantity) || 0)),
+        estimatedCost: Number(item.price) || 15
+      }));
+      renderPoDraftModal();
+    }
+
+    function renderPoDraftModal() {
+      const total = poDraftItems.reduce((s, i) => s + (i.reorderQty * i.estimatedCost), 0);
+      openModal(`
+        <div class="surface w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl fade-in overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Purchase Order Reorder Draft</h3>
+              <p class="text-xs text-slate-500">Auto-populated from low-stock items</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-5 overflow-y-auto flex-1 space-y-3 text-xs">
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                    <th class="py-2 px-3">Part</th>
+                    <th class="py-2 px-3 text-center">Current</th>
+                    <th class="py-2 px-3 text-center">Order Qty</th>
+                    <th class="py-2 px-3 text-right">Est. Cost</th>
+                    <th class="py-2 px-3 text-right">Line Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${poDraftItems.map((item, i) => `
+                    <tr>
+                      <td class="py-2 px-3 font-medium text-slate-900">${esc(item.name)}</td>
+                      <td class="py-2 px-3 text-center font-mono text-rose-700 tabular">${item.currentQty} / ${item.minStock}</td>
+                      <td class="py-2 px-3 text-center">
+                        <input type="number" min="1" value="${item.reorderQty}" onchange="poDraftItems[${i}].reorderQty=Math.max(1,parseInt(this.value)||1);renderPoDraftModal();" class="input-field w-16 text-center font-mono py-1" />
+                      </td>
+                      <td class="py-2 px-3 text-right">
+                        <input type="number" step="0.01" min="0" value="${item.estimatedCost}" onchange="poDraftItems[${i}].estimatedCost=Math.max(0,parseFloat(this.value)||0);renderPoDraftModal();" class="input-field w-20 text-right font-mono py-1" />
+                      </td>
+                      <td class="py-2 px-3 text-right font-mono font-semibold tabular">${fmtCurrency(item.reorderQty * item.estimatedCost)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="text-right font-mono text-base font-bold text-slate-900 tabular">Estimated Order Total: ${fmtCurrency(total)}</div>
+          </div>
+          <div class="px-5 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
+            <button type="button" onclick="copyPoDraftText()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">Copy PO Text</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="logPoAsExpense()" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Log Pre-Order Expense</button>
+              <button type="button" onclick="closeModal()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">Close</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function copyPoDraftText() {
+      const total = poDraftItems.reduce((s, i) => s + (i.reorderQty * i.estimatedCost), 0);
+      const txt = `PURCHASE ORDER DRAFT — ${state.settings.storeName}\nDate: ${todayDateStr()}\n\n` +
+        poDraftItems.map((i, idx) => `${idx + 1}. ${i.name} — Qty ${i.reorderQty} @ $${i.estimatedCost.toFixed(2)} = $${(i.reorderQty * i.estimatedCost).toFixed(2)}`).join('\n') +
+        `\n\nTOTAL: $${total.toFixed(2)}`;
+      navigator.clipboard.writeText(txt).then(() => toast('PO draft copied to clipboard'));
+    }
+
+    async function logPoAsExpense() {
+      const total = poDraftItems.reduce((s, i) => s + (i.reorderQty * i.estimatedCost), 0);
+      const tx = {
+        type: 'expense',
+        category: 'Parts Sell',
+        date: toDatetimeLocal(),
+        workStatus: 'Pre-Order',
+        paymentMethod: 'CASH',
+        subTotal: total,
+        discount: 0,
+        tax: 0,
+        amount: total,
+        advance: 0,
+        due: total,
+        totalCost: 0,
+        profit: -total,
+        note: 'Purchase Order Draft: ' + poDraftItems.map(i => `${i.name} (x${i.reorderQty})`).join(', '),
+        items: poDraftItems.map(i => ({ id: 'po_' + Math.random().toString(36).slice(2, 7), category: 'Parts Sell', quantity: i.reorderQty, amount: i.estimatedCost, cost: i.estimatedCost, model: i.name })),
+        customer: { name: 'Wholesale Supplier', phone: '', email: '', warranty: '' }
+      };
+      try {
+        const saved = await callServer('saveTransaction', tx);
+        state.transactions.unshift(saved);
+        closeModal();
+        toast('Pre-Order expense logged to ledger');
+        render();
+      } catch (err) {
+        toast('Failed: ' + err.message, 'error');
+      }
+    }
+
+    /* ===================================================================== */
+    /* CUSTOMER HISTORY & GMAIL RECEIPT MODALS                               */
+    /* ===================================================================== */
+    function openCustomerHistory(customerName) {
+      const key = String(customerName || '').trim().toLowerCase();
+      const history = state.transactions.filter(t => String(t.customer?.name || '').trim().toLowerCase() === key);
+      const totalSpend = history.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const totalDue = history.reduce((s, t) => s + (Number(t.due) || 0), 0);
+
+      openModal(`
+        <div class="surface w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl fade-in overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">${esc(customerName)}</h3>
+              <p class="text-xs text-slate-500 tabular">${history.length} visit${history.length === 1 ? '' : 's'} · Spent ${fmtCurrency(totalSpend)} · Due ${fmtCurrency(totalDue)}</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-5 overflow-y-auto flex-1 divide-y divide-slate-100 text-xs">
+            ${history.map((t, idx) => `
+              <div class="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-semibold text-slate-900">${esc(t.category)} · <span class="font-mono text-slate-500">${esc(fmtTxnId(t.id, idx))}</span></div>
+                  <div class="text-slate-500 tabular">${esc(fmtDateTime(t.date, t.createdAt))} · ${esc(t.workStatus || 'Paid')}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono font-semibold text-slate-900 tabular">${fmtCurrency(t.amount)}</span>
+                  <button type="button" onclick="printInvoicePdf('${esc(t.id)}', ${idx})" class="btn-secondary px-2 py-1 rounded text-xs">PDF</button>
+                  <button type="button" onclick="openEmailReceiptModal('${esc(t.id)}')" class="btn-secondary px-2 py-1 rounded text-xs">Email</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function openEmailReceiptModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      openModal(`
+        <div class="surface w-full max-w-md p-6 shadow-2xl fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Email Receipt via Gmail</h3>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="submitEmailReceipt(event, '${esc(tx.id)}')" class="space-y-3 text-xs">
+            <div><label class="block text-slate-600 font-medium mb-1">Recipient Email</label><input name="toEmail" type="email" required value="${esc(tx.customer?.email || '')}" placeholder="customer@example.com" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Custom Message (optional)</label><textarea name="message" rows="3" placeholder="Thank you for visiting All Cellular &amp; Repair!" class="input-field w-full"></textarea></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-lg font-medium">Cancel</button>
+              <button type="submit" class="btn-primary px-4 py-2 rounded-lg font-semibold">Send Receipt</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function submitEmailReceipt(e, txId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const res = await callServer('sendReceiptEmail', txId, fd.get('toEmail'), fd.get('message'));
+        closeModal();
+        toast(`Receipt emailed to ${res.sentTo}`);
+      } catch (err) {
+        toast('Email failed: ' + err.message, 'error');
+      }
+    }
+
+    function openEmailSummaryModal() {
+      const fin = computeFinancials(getDateFilteredTransactions());
+      openModal(`
+        <div class="surface w-full max-w-md p-6 shadow-2xl fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Email Financial Summary</h3>
+            <button type="button" onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <p class="text-xs text-slate-500 mb-3 tabular">Current view: Revenue ${fmtCurrency(fin.income)} · Expenses ${fmtCurrency(fin.expense + fin.refund)} · Net Profit ${fmtCurrency(fin.netProfit)}</p>
+          <form onsubmit="submitSummaryEmail(event)" class="space-y-3 text-xs">
+            <div><label class="block text-slate-600 font-medium mb-1">Recipient Email</label><input name="toEmail" type="email" required value="${esc(state.settings.storeEmail)}" class="input-field w-full" /></div>
+            <div><label class="block text-slate-600 font-medium mb-1">Subject</label><input name="subject" type="text" required value="${esc(state.settings.storeName)} — Summary Report (${todayDateStr()})" class="input-field w-full" /></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-lg font-medium">Cancel</button>
+              <button type="submit" class="btn-primary px-4 py-2 rounded-lg font-semibold">Send Summary</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function submitSummaryEmail(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const list = getDateFilteredTransactions();
+      const fin = computeFinancials(list);
+      const html = `
+        <div style="font-family:system-ui,sans-serif;max-width:520px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+          <div style="background:#0f172a;color:#fff;padding:18px;"><strong>${esc(state.settings.storeName)}</strong><div style="font-size:12px;color:#fbbf24;">Financial Summary Report</div></div>
+          <div style="padding:18px;font-size:13px;color:#334155;">
+            <p>Transactions in period: <strong>${list.length}</strong></p>
+            <p>Total Revenue: <strong>${fmtCurrency(fin.income)}</strong> (Cash ${fmtCurrency(fin.cash)} · Card ${fmtCurrency(fin.card)} · Zelle ${fmtCurrency(fin.zelle)})</p>
+            <p>Expenses &amp; Refunds: <strong>${fmtCurrency(fin.expense + fin.refund)}</strong></p>
+            <p>Item Costs: <strong>${fmtCurrency(fin.cost)}</strong></p>
+            <p style="font-size:15px;color:#0f172a;">Net Profit: <strong>${fmtCurrency(fin.netProfit)}</strong></p>
+            <p>Outstanding Due: <strong>${fmtCurrency(fin.due)}</strong></p>
+          </div>
+        </div>`;
+      const plain = `${state.settings.storeName} Summary\nRevenue: ${fmtCurrency(fin.income)}\nExpenses/Refunds: ${fmtCurrency(fin.expense + fin.refund)}\nNet Profit: ${fmtCurrency(fin.netProfit)}\nDue: ${fmtCurrency(fin.due)}`;
+      try {
+        await callServer('sendSummaryReportEmail', fd.get('toEmail'), fd.get('subject'), html, plain);
+        closeModal();
+        toast('Summary email sent');
+      } catch (err) {
+        toast('Email failed: ' + err.message, 'error');
+      }
+    }
+
+    /* ===================================================================== */
+    /* PRINT PDF INVOICE (jsPDF + AutoTable)                                 */
+    /* ===================================================================== */
+    function printInvoicePdf(txId, idx) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx || !window.jspdf) {
+        toast('PDF engine is still loading. Try again in a moment.', 'warning');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('p', 'pt', 'a4');
+      const pw = doc.internal.pageSize.getWidth();
+      const ph = doc.internal.pageSize.getHeight();
+      const margin = 36;
+      const cw = pw - margin * 2;
+      const txnNo = fmtTxnId(tx.id, idx);
+      const isPaid = (Number(tx.due) || 0) <= 0;
+
+      // Top accent bar
+      doc.setFillColor(217, 119, 6);
+      doc.rect(0, 0, pw, 6, 'F');
+
+      // Store Header
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(19);
+      doc.setTextColor(15, 23, 42);
+      doc.text(state.settings.storeName.toUpperCase(), margin, 38);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(state.settings.storeAddress, margin, 51);
+      doc.text(`${state.settings.storePhone}  |  ${state.settings.storeEmail}`, margin, 63);
+
+      // Invoice Badge
+      const bx = pw - margin - 170;
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(bx, 22, 170, 48, 6, 6, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text('CUSTOMER INVOICE', bx + 12, 39);
+      doc.setFontSize(9.5);
+      doc.setTextColor(217, 119, 6);
+      doc.text(`Receipt #: ${txnNo}`, bx + 12, 52);
+      doc.setFontSize(8);
+      if (isPaid) {
+        doc.setTextColor(16, 185, 129);
+        doc.text('STATUS: PAID IN FULL', bx + 12, 63);
+      } else {
+        doc.setTextColor(225, 29, 72);
+        doc.text(`BALANCE DUE: ${fmtCurrency(tx.due)}`, bx + 12, 63);
+      }
+
+      // Bill To & Order Info
+      const iy = 86;
+      const colW = (cw - 14) / 2;
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(margin, iy, colW, 78, 6, 6, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text('BILL TO / CUSTOMER', margin + 12, iy + 15);
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(tx.customer?.name || 'Walk-In Customer', margin + 12, iy + 30);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Phone: ${tx.customer?.phone || 'Not on file'}`, margin + 12, iy + 44);
+      if (tx.customer?.email) doc.text(`Email: ${tx.customer.email}`, margin + 12, iy + 56);
+      if (tx.customer?.warranty) doc.text(`Warranty: ${tx.customer.warranty}`, margin + 12, iy + 68);
+
+      const rx = margin + colW + 14;
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(rx, iy, colW, 78, 6, 6, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text('ORDER & PAYMENT DETAILS', rx + 12, iy + 15);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Date: ${fmtDateTime(tx.date, tx.createdAt)}`, rx + 12, iy + 30);
+      let payLabel = tx.paymentMethod || 'CASH';
+      if (tx.paymentSplit) {
+        const p = [];
+        if (tx.paymentSplit.cash > 0) p.push(`Cash $${Number(tx.paymentSplit.cash).toFixed(2)}`);
+        if (tx.paymentSplit.card > 0) p.push(`Card $${Number(tx.paymentSplit.card).toFixed(2)}`);
+        if (tx.paymentSplit.zelle > 0) p.push(`Zelle $${Number(tx.paymentSplit.zelle).toFixed(2)}`);
+        payLabel = `Split (${p.join(', ')})`;
+      }
+      doc.text(`Payment: ${payLabel}`, rx + 12, iy + 44);
+      doc.text(`Status: ${tx.workStatus || 'Paid'}`, rx + 12, iy + 56);
+      if (Number(tx.cashReceived) > 0) doc.text(`Cash Tendered: ${fmtCurrency(tx.cashReceived)} | Change: ${fmtCurrency(tx.changeDue || 0)}`, rx + 12, iy + 68);
+
+      // Line Items Table
+      const body = (tx.items && tx.items.length ? tx.items : [{ category: tx.category, quantity: 1, amount: tx.amount }]).map((item, i) => {
+        const specs = [item.brand, item.model, item.quality ? 'Quality: ' + item.quality : '', item.imei ? 'IMEI: ' + item.imei : '', item.color, item.carrier].filter(Boolean).join(' | ');
+        return [String(i + 1), item.category, specs || (tx.note || '—'), String(item.quantity || 1), fmtCurrency(item.amount), fmtCurrency((item.amount || 0) * (item.quantity || 1))];
+      });
+
+      doc.autoTable({
+        startY: iy + 92,
+        margin: { left: margin, right: margin },
+        head: [['#', 'Category', 'Details / Specs', 'Qty', 'Unit Price', 'Total']],
+        body,
+        theme: 'grid',
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: 8.5, cellPadding: 6 },
+        styles: { fontSize: 8.5, cellPadding: 5.5, lineColor: [226, 232, 240], lineWidth: 0.5 },
+        columnStyles: {
+          0: { cellWidth: 24, halign: 'center' },
+          3: { cellWidth: 34, halign: 'center' },
+          4: { cellWidth: 66, halign: 'right' },
+          5: { cellWidth: 70, halign: 'right', fontStyle: 'bold' }
+        }
+      });
+
+      const finalY = doc.lastAutoTable.finalY + 14;
+      const sx = pw - margin - 220;
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(sx, finalY, 220, 108, 6, 6, 'FD');
+
+      let cy = finalY + 18;
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(71, 85, 105);
+      doc.text('Subtotal:', sx + 14, cy);
+      doc.text(fmtCurrency(tx.subTotal || tx.amount), sx + 206, cy, { align: 'right' });
+      cy += 15;
+      doc.text('Discount:', sx + 14, cy);
+      doc.text('-' + fmtCurrency(tx.discount || 0), sx + 206, cy, { align: 'right' });
+      cy += 15;
+      doc.text('Tax:', sx + 14, cy);
+      doc.text('+' + fmtCurrency(tx.tax || 0), sx + 206, cy, { align: 'right' });
+      cy += 17;
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(15, 23, 42);
+      doc.text('Grand Total:', sx + 14, cy);
+      doc.text(fmtCurrency(tx.amount), sx + 206, cy, { align: 'right' });
+      cy += 16;
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(16, 185, 129);
+      doc.text('Advance Paid:', sx + 14, cy);
+      doc.text('-' + fmtCurrency(tx.advance || 0), sx + 206, cy, { align: 'right' });
+      cy += 16;
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(isPaid ? 16 : 225, isPaid ? 185 : 29, isPaid ? 129 : 72);
+      doc.text('Balance Due:', sx + 14, cy);
+      doc.text(fmtCurrency(tx.due || 0), sx + 206, cy, { align: 'right' });
+
+      // Notes / Checklist left box
+      const lw = cw - 236;
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(margin, finalY, lw, 108, 6, 6, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      if (Array.isArray(tx.repairChecklist) && tx.repairChecklist.length > 0) {
+        doc.text('DIAGNOSTIC CHECKLIST', margin + 12, finalY + 16);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        tx.repairChecklist.slice(0, 10).forEach((chk, i) => {
+          const col = i >= 5 ? 1 : 0;
+          const row = i % 5;
+          const x = margin + 12 + col * (lw / 2 - 4);
+          const y = finalY + 32 + row * 14;
+          doc.setTextColor(chk.checked ? 16 : 148, chk.checked ? 185 : 163, chk.checked ? 129 : 184);
+          doc.text(chk.checked ? '[PASS]' : '[ - ]', x, y);
+          doc.setTextColor(51, 65, 85);
+          doc.text(String(chk.label).slice(0, 20), x + 28, y);
+        });
+      } else {
+        doc.text('SERVICE NOTES', margin + 12, finalY + 16);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(71, 85, 105);
+        const lines = doc.splitTextToSize(tx.note || 'Standard device repair / retail transaction.', lw - 24);
+        doc.text(lines, margin + 12, finalY + 32);
+      }
+
+      // Footer terms & signatures
+      const fy = Math.max(finalY + 130, ph - 106);
+      doc.setDrawColor(226, 232, 240);
+      doc.line(margin, fy, pw - margin, fy);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text('WARRANTY & SERVICE TERMS', margin, fy + 14);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(100, 116, 139);
+      doc.text('• 30-Day Limited Warranty on hardware replacement parts and workmanship against manufacturer defects.', margin, fy + 26);
+      doc.text('• Physical damage, liquid intrusion, accidental cracks, and third-party tampering void warranty coverage.', margin, fy + 36);
+      doc.text('• Devices left unclaimed over 30 days may be subject to disposal.', margin, fy + 46);
+
+      const sigY = fy + 74;
+      doc.setDrawColor(148, 163, 184);
+      doc.line(margin, sigY, margin + 180, sigY);
+      doc.text('Customer Signature', margin, sigY + 10);
+      doc.line(pw - margin - 180, sigY, pw - margin, sigY);
+      doc.text('Authorized Technician Signature', pw - margin - 180, sigY + 10);
+
+      doc.setFontSize(7.5);
+      doc.setTextColor(148, 163, 184);
+      doc.text(`Thank you for choosing ${state.settings.storeName}!`, pw / 2, ph - 14, { align: 'center' });
+
+      const cleanName = (tx.customer?.name || 'WalkIn').replace(/[^a-zA-Z0-9]/g, '_');
+      doc.save(`Invoice_${txnNo}_${cleanName}.pdf`);
+    }
+
+    // Boot app
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
